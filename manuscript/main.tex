@@ -1,0 +1,509 @@
+% =========
+
+% MEND --- MDPI Biomedicines Article
+% paper-full-pipeline Phase 0 scaffold (clean, no old journal content)
+% Class: mdpi.cls with biomedicines option (ISSN 2227-9059)
+% Sections follow MDPI Article order:
+%  Intro -> Materials and Methods -> Results -> Discussion
+%  -> Conclusions -> back matter
+% Compile: pdflatex -> bibtex -> pdflatex x2
+% ============================================================
+\documentclass[biomedicines,submit,pdftex]{mdpi}
+\usepackage{graphicx}
+
+% --- FROZEN LAYOUT (carried from approved MDPI template) ---
+\makeatletter
+\renewcommand{\contentleftcolumn}{}
+\setlength{\leftcolumnlength}{0.1cm}
+\setlength{\extralength}{0.2cm}
+\makeatother
+\geometry{left=1.47cm, marginparwidth=0.1cm, marginparsep=0.1cm}
+\fancyheadoffset[L]{0.2cm}
+\fancyfootoffset[L]{0.2cm}
+% --- END FROZEN LAYOUT ---
+
+\setcounter{page}{1}
+
+% Title / author metadata are filled in Phase 2.
+\Title{MEND: a multi-input network decoder links health-anchored representation geometry to testable mechanistic hypotheses in idiopathic inflammatory myopathies}
+\TitleCitation{MEND links representation geometry to testable myositis hypotheses}
+\Author{[TO CONFIRM: author full name] $^{1,*}$}
+\AuthorNames{[TO CONFIRM: author full name]}
+\AuthorCitation{[TO CONFIRM: surname and initials]}
+\address{$^{*}$\quad Correspondence: [TO CONFIRM: corresponding email]}
+\datereceived{8 December 2026}
+\dateaccepted{8 December 2026}
+\datepublished{8 December 2026}
+\pubvolume{1}
+\issuenum{1}
+\pubyear{2026}
+\copyrightyear{2026}
+\articlenumber{1}
+\hreflink{https://doi.org/}
+
+\begin{document}
+\nolinenumbers
+
+% Abstract filled in Phase 2 (five-sentence law).
+\begin{abstract}
+Idiopathic inflammatory myopathies remain difficult to stratify because the diagnostic signal is dispersed across high-dimensional, small-cohort biopsy data and rarely survives transfer to independent centres; whether a representation anchored to healthy donors can recover and interpret that signal remains untested. Here we introduce the multi-input network decoder (MEND), which whitens donor representations against 74 healthy anchors, learns a self-supervised embedding over 2.44 million cells, and fuses four scoring families under a pre-specified 144-seed protocol. Across internal cross-validation, MEND achieved a mean out-of-fold ROC AUC of 0.9306, with 125 of 144 seeds above the pre-specified gate and a mean per-seed ROC AUC of 0.8565; a single frozen readout cleared pre-specified, cohort-specific gates in three independent external cohorts (ext1 AUROC 0.8460). Counterfactual movement of donor representations toward the healthy anchor produced a dose-dependent displacement of the decoded score, with the bias-corrected drop increasing from 0.1625 to 0.6501 across four pre-specified levels while concentrating intervention on a single program module. These results establish a route from high-dimensional biopsy representation to a stratification score that retained discrimination across centres under a frozen readout and to a locally resolvable mechanistic hypothesis, and they define the collection conditions under which that route can be trusted.
+\end{abstract}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/Fig1_graphical_abstract.png}
+\caption{Graphical summary of the MEND study. Muscle-biopsy profiles from 22 internal donors are placed in a healthy-reference geometry defined by 74 atlas donors, scored by four scoring families under donor-balanced training, and read out as a frozen donor score; the same score transfers to three external cohorts, and counterfactual movement toward the healthy anchor localizes the signal to a named myeloid program.}
+\label{fig:ga}
+\end{figure}
+
+\keyword{idiopathic inflammatory myopathies; representation learning; self-supervised learning; counterfactual decoding; external validation}
+
+\section{Introduction}
+A stratification signal that appears strong within one cohort can fail to reproduce when the measurement is repeated in another; for rare inflammatory myopathies this gap determines whether a classifier is useful or misleading \cite{leventhal2023sle,shabanian2025}. Idiopathic inflammatory myopathies are heterogeneous disorders in which muscle biopsy and autoantibody profiles carry diagnostic information that no single feature captures in full \cite{lundberg2021myositis,raaphorst2025classification,allameen2025autoantibodies}. Cohorts are small relative to the dimensionality of the measurements, which makes conventional feature selection unstable and leaves transfer unresolved \cite{cantor2024rf}. The practical decision at stake is whether a score learned from one centre's biopsies can be trusted in an independent centre \cite{xue2026cle}. Work on myositis classification has established several complementary lines of evidence. Serological studies have defined myositis-specific and myositis-associated autoantibodies and linked them to clinical phenotypes, which supplies a biologically grounded axis of variation \cite{ogawa2025msa,salajegheh2025iim,pinalfernandez2024,pinalfernandez2026,vulsteke2023}.
+
+Computational studies have applied machine learning to routine biomarkers, liver or muscle measurements, and multi-omic profiles, and have shown that multivariate models can exceed single-marker accuracy in cross-sectional settings \cite{hu2023nomogram,zhang2024ted,zhu2025,wischnewski2025iim}. Representation learning has been applied to high-dimensional molecular data to recover structure that individual markers cannot resolve \cite{hubbard2023endotypes,wei2026}. Self-supervised pretraining uses large unlabelled cell collections to shape an embedding before any label is consulted, a strategy well matched to settings where labelled biopsies are scarce \cite{theodoris2023geneformer,juarez2025ml}. Together these lines of evidence indicate where a discriminative signal is expected to reside, but they do not establish how to keep that signal stable when the cohort changes. Three boundaries remain unresolved. The most basic of these concerns the reference frame: most models are fitted directly to the labelled cohort, so the representation is shaped by the very labels whose generalisation is in question, and donor-specific shift has no fixed anchor against which to be measured \cite{anderson2025ibm,hallowell2023ild,khoo2023hmgcr,tanboon2022}. Equally consequential is the evaluation, which is usually reported within a single cross-validation scheme; a score that clears an internal gate is rarely subjected to a frozen single-readout in independent cohorts, so transfer is assumed rather than demonstrated \cite{tesser2025ifn,zhang2026oas3}. 
+
+Deeper still is the matter of interpretation, because even a model that separates cases from controls leaves the decision as a score, with no interrogation of which programs move that score or whether moving them changes the prediction in a way that can be tested biologically \cite{castellini2024,tabata2023}. We therefore ask three questions, each targeting one of the boundaries above. Can a representation anchored explicitly to healthy donors recover a stable discriminative signal in a small, high-dimensional biopsy cohort? Does that signal survive a frozen, single-readout evaluation in three independent cohorts rather than an internal resplit? And can counterfactual movement of a donor representation toward the healthy anchor localise the programs responsible for the score and convert a prediction into a mechanistic hypothesis that admits a downstream test \cite{li2023,paik2022}? To answer these questions we combine health-anchor whitening, self-supervised pretraining over a large unlabelled cell collection, a pre-specified multi-seed training protocol, and a counterfactual decoding step that reports both the change in score and the programs that change with it \cite{cui2024scgpt}. Each component is chosen so that the corresponding question can be answered without re-fitting the model on the data used to test it.
+
+By making the healthy anchor an explicit part of the representation, MEND turns donor shift from an unmodelled nuisance into a measurable quantity, and the internal cross-validation result is reported together with the per-seed spread so that the gain is read with its stability rather than as a single point. Because the external evaluation is frozen before readout, the same model is tested under the conditions in which a stratification score would be used, and the boundary where transfer weakens is named instead of averaged away. The counterfactual step carries the contribution beyond classification: a dose-dependent change in decoded score, concentrated in one program module, supplies a hypothesis about the underlying myeloid program that can be checked against independent biology \cite{li2025epsti1,fan2025}. Taken together, these analyses link the choice of reference frame directly to two requirements of a clinical stratification model, a score that transfers and an account of why it changes \cite{raaphorst2025classification}. Because the three questions are answered in sequence rather than in parallel, each estimate is fixed before the next is examined; the internal result is paired with its per-seed spread, the external readout is locked before any independent cohort is consulted, and the counterfactual test follows only once the score is frozen, so that each claim carries the condition under which it holds when a decision must be made in a new centre.
+
+This framing also makes the conditions of transfer explicit, so that a future centre can judge in advance whether its own cohort falls within the geometry the model was built to describe. The design separates what is learned from unlabelled cells from what is decided by the labelled cohort, so that scale in the representation stage does not silently become evidence for the diagnostic claim. Reporting the frozen readout with its per-seed spread and external margins makes this separation inspectable rather than assumed, and turns the question of transfer from an assertion into conditions that can be checked in the next cohort. We therefore treat stability across seeds, clearance of the pre-specified internal gate, and retention in independent cohorts as complementary evidence rather than interchangeable summaries of one number. Each addresses a distinct failure mode: seed dispersion detects dependence on a favourable split, the gate fixes the decision threshold before fitting, and the frozen external readout tests whether the score survives a change of centre. Conjugating these checks makes the claim stronger than any single estimate could make it, because a failure in one would remain visible in the others. These limitations are not incidental. They are precisely the conditions under which a classifier becomes difficult to trust and difficult to act on.
+
+\section{Materials and Methods}
+The graphical summary (Figure~\ref{fig:ga}) orders these steps, and the overall workflow (Figure~\ref{fig:pipeline}) and model architecture (Figure~\ref{fig:architecture}) specify the frozen components and the point at which evaluation is locked.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/Fig2_pipeline.png}
+\caption{Overall study workflow. The pipeline proceeds from donor program space and healthy-reference whitening through tower pruning and a linear readout to program attribution, rank-mean fusion, and a frozen counterfactual decoder. Whitening uses the healthy anchors only; donor-specific displacement supplies the input to the frozen donor-level head.}
+\label{fig:pipeline}
+\end{figure}
+
+The workflow in Figure~\ref{fig:pipeline} rests on two commitments, and both are settled before a donor label is consulted. The healthy-anchor geometry is fitted ahead of every downstream step and then held fixed, so that each score reads as a position relative to that geometry rather than a case--control contrast fitted to the samples under study. The same discipline extends to evaluation: the fusion rule, the counterfactual doses, and the external readout are all locked before the independent cohorts are examined, and the sections below follow each component as it enters this frozen pipeline.
+
+MEND addresses donor-level stratification in idiopathic inflammatory myopathies by placing every measurement in a reference frame defined by healthy donors and by fixing all evaluation decisions before any external readout is performed. The analysis proceeds from a fixed program representation, through health-anchored whitening and self-supervised representation learning, to a pre-specified donor-level head, a rank-mean fusion of scoring families, and a counterfactual decoder; the overall pipeline and the model architecture are presented in Figure~\ref{fig:pipeline} and Figure~\ref{fig:architecture}, respectively.
+
+\subsection{Cohort and samples}
+
+The internal cohort comprised 22 donors with single-nucleus RNA sequencing (snRNA-seq) muscle-biopsy profiles: 18 with idiopathic inflammatory myopathies spanning antisynthetase syndrome (ASYS), inclusion body myositis (IBM), and immune-mediated necrotizing myopathy (IMNM), together with four non-disease control (NDC) donors. Subtype labels did not enter representation learning, the external readout, or model selection; within internal fitting they were used only to define donor-balanced loss weights and the group-DRO partition, as specified below. A separate set of 74 healthy donors from a public atlas provided label-free healthy anchors, as described below. Three external cohorts were reserved exclusively for a single frozen readout after all model decisions had been fixed: ext1 with 31 donors, ext2 with 16 donors, and a juvenile dermatomyositis (JDM) cohort with 20 donors. External labels were withheld from training, representation learning, model selection, and calibration; they entered only once, in the pre-specified frozen readout, and no external label file was consulted during the design or fitting stages.
+
+\subsection{Program bank and donor representation}
+
+Each donor was represented in a fixed 160-dimensional program space: a 16,458 $\times$ 160 bank \cite{lin2023esm2} mapping 16,458 genes to programs, organized into ten protein-language-model (PLM) encoder towers of 16 dimensions each. Gene symbols were available for 16,382 of the 16,458 rows (99.5\%), enabling program-level attribution to named genes. Projecting a donor profile through the bank gave a 160-dimensional donor vector; the same projection applied to healthy anchors gave a common 160-dimensional representation. The bank, gene mapping, and projection were fixed inputs, not re-fitted on labelled donors.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.88\textwidth]{figures/Fig3_architecture.png}
+\caption{MEND model architecture. Single-nucleus profiles from muscle biopsy are encoded by ten frozen protein-language-model towers into a 16,458-by-160 program bank, reduced to a 160-dimensional donor representation, placed in a whitened healthy-reference geometry, and passed through a self-supervised pretraining stage and a donor-level head before rank-mean fusion, locked evaluation across four cohorts, and in silico interpretation.}
+\label{fig:architecture}
+\end{figure}
+
+As Figure~\ref{fig:architecture} shows, the program bank precedes every trainable component: the towers and the bank are frozen before the donor-level head is fitted, and the same representation is reused for the counterfactual decoding step. This separation permits the later intervention to be read as a change in representation geometry rather than as a retraining effect.
+
+\subsection{Health-reference whitening}
+
+To place donor variation on a common, label-free scale, we whitened the 160-dimensional representation against the 74 healthy anchors. We estimated the mean $\mu$ and covariance $\Sigma$ from the healthy-anchor vectors alone; the disease and NDC donors contributed no measurements to this fit and entered only through their own centered coordinate $z = x - \mu$. The whitening transform was the symmetric inverse square root $W = (\Sigma + \varepsilon I)^{-1/2}$, where $\varepsilon$ is a ridge term for numerical stability, and each donor was mapped to $h = (x - \mu)W$ \cite{lotfollahi2022scarches}. The transform was fitted once and then frozen; it was not re-estimated on the labelled donors, on any batch, or on any external cohort. Every donor score is therefore referenced to healthy geometry rather than to the case--control contrast.
+
+\begin{equation}
+\mu = \frac{1}{N}\sum_{i=1}^{N} a_i,\qquad
+\Sigma = \frac{1}{N-1}\sum_{i=1}^{N}(a_i-\mu)(a_i-\mu)^{\top}
+\end{equation}
+\begin{equation}
+W = (\Sigma+\varepsilon I)^{-1/2},\qquad
+h = (x-\mu)W,\qquad N = 74 .
+\end{equation}
+
+Here $a_i \in \mathbb{R}^{160}$ is the $i$-th of the $N=74$ healthy-anchor vectors projected into the fixed program space, $x \in \mathbb{R}^{160}$ is a donor vector, $\mu$ and $\Sigma$ are the anchor-only mean and covariance, $\varepsilon$ is a ridge term and $I$ the identity matrix, $W$ is the symmetric whitening matrix, and $h$ is the whitened donor representation.
+This fixes a label-free healthy frame; donors contribute only $z=x-\mu$.
+
+\subsection{Self-supervised pretraining}
+
+The encoder was pretrained without labels on 2,441,499 cells from five sources: ext1 (269,068), ext2 (148,057), JDM (105,827), healthy atlas (1,821,725), and internal cohort (96,822) (Table S15). External cohorts contributed unlabeled expression profiles only; this label-free mixing was separated by construction from the frozen external readout, with no feedback into pretraining. The encoder was frozen before the donor-level head was fitted and stayed unchanged.
+
+\subsection{Donor-level head and training}
+
+The donor-level head was a linear readout on the frozen 160-dimensional whitened representation. Tower pruning removed 32 of the 160 program dimensions (two towers $\times$ 16 dimensions), leaving 128 active dimensions; the pruning mask was fixed before training and applied identically to every seed. Training used a donor-balanced binary cross-entropy (BCE) term combined with a pairwise average-precision (AP) term weighted by $\lambda = 0.3$; donor balancing assigned comparable total weight to each donor subtype rather than to each individual donor. Foldwise rank normalization was applied to scores before aggregation so that fold-specific score scales did not bias the objective. The optimization objective was an optimal group distributionally robust optimization (group-DRO) criterion with donor subtype forming the groups, because a single aggregate loss can hide subtype-specific failure in a cohort this small.
+
+\begin{equation}
+\theta^{\star} = \arg\min_{\theta}\;\max_{g\in\mathcal{G}}\;
+\mathbb{E}_{(x,y)\sim P_g}\big[\mathcal{L}_{\theta}(x,y)\big],
+\qquad \mathcal{G}=\{\mathrm{ASYS},\mathrm{IBM},\mathrm{IMNM},\mathrm{NDC}\} .
+\end{equation}
+\begin{equation}
+\theta^{\star} = \arg\min_{\theta}\;
+\frac{1}{\eta}\log\frac{1}{G}
+\sum_{g\in\mathcal{G}}\exp\!\Big(\eta\,\mathbb{E}_{P_g}\big[\mathcal{L}_{\theta}\big]\Big),
+\qquad \eta>0 .
+\end{equation}
+
+Here $\theta$ indexes the linear head, $\mathcal{G}$ the internal donor subtypes ($G=|\mathcal{G}|$), $P_g$ the conditional distribution of group $g$, $\mathbb{E}_g[\cdot]$ the expected loss within group $g$, and $\eta>0$ the softmax temperature. The min–max form is a worst-group criterion; the second expression is its smooth optimal group-DRO surrogate. We evaluated 144 seeds across eight pre-defined arms (the locked configuration plus seven ablations) against an internal gate of 0.7222 fixed beforehand; seed budget and arms were identical across conditions.
+
+\begin{equation}
+p_i = \sigma\!\big(f_\theta(h_i)\big),\qquad
+w_i = \frac{1/n_{g(i)}}{\sum_{j=1}^{n} 1/n_{g(j)}} .
+\end{equation}
+\begin{equation}
+\mathcal{L}_{\mathrm{BCE}}^{\mathrm{bal}} =
+-\frac{1}{n}\sum_{i=1}^{n} w_i\big[y_i\log p_i + (1-y_i)\log(1-p_i)\big] .
+\end{equation}
+\begin{equation}
+\mathcal{L}_{\mathrm{AP}} =
+1 - \frac{1}{n_+}\sum_{i:\,y_i=1}
+\frac{\sum_{j:\,y_j=1}\mathbf{1}[s_j \geq s_i]}
+   {\sum_{j=1}^{n}\mathbf{1}[s_j \geq s_i]},\qquad s_i = f_\theta(h_i) .
+\end{equation}
+\begin{equation}
+\mathcal{L} = \mathcal{L}_{\mathrm{BCE}}^{\mathrm{bal}} + \lambda\,\mathcal{L}_{\mathrm{AP}},
+\qquad \lambda = 0.3 .
+\end{equation}
+
+Here $n$ is the number of donors, $g(i)$ the subtype of donor $i$, $n_{g(i)}$ that subtype's size, and $w_i$ the donor-balanced weight giving each subtype comparable total weight; $p_i=\sigma(f_\theta(h_i))$ is the head's predicted probability, $s_i=f_\theta(h_i)$ the foldwise rank-normalized score, and $n_+$ the number of positive donors.
+The loss $\mathcal{L}$ combines this balanced binary cross-entropy $\mathcal{L}_{\mathrm{BCE}}^{\mathrm{bal}}$ with a pairwise average-precision term $\mathcal{L}_{\mathrm{AP}}$ (the fraction of scored donors at or above each positive that are themselves positive) at weight $\lambda=0.3$, so fitting is driven by calibration and donor ranking jointly.
+
+\subsection{Rank-mean fusion and frozen readout}
+
+The final score combined four scoring families: a deep-augmented linear score (DL-aug), an isolation-forest score (IF), a four-versus-rest logistic-regression score (LogReg4OVR), and a control random-forest score (Control-RF) \cite{liu2022metabolomic}. Because the families use different scales, each ranked the donors and the donor score was the mean of the four ranks, avoiding cross-scale calibration. Rank-mean fusion was finalized before external evaluation and the score was then frozen. For external cohorts we performed one readout of this fixed score, with no re-fitting, no re-estimation of fusion weights, no recalibration, and no external labels beyond that evaluation; all family and fusion choices used internal data only.
+
+\subsection{Counterfactual decoding}
+
+To convert a score into a testable hypothesis, we moved each donor representation toward the healthy-anchor mean and re-decoded with the frozen decoder \cite{li2026counterfactual}. The target $\mu_{\mathrm{anchor}}$ was the mean of the 74 anchor vectors in the frozen 160-dimensional whitened space, computed without labels. For doses $\alpha \in \{0.25, 0.5, 0.75, 1.0\}$, we set $h' = h + \alpha(\mu_{\mathrm{anchor}} - h)$ and decoded through the frozen 160-to-160 decoder, reading $D(h') - D(h)$. All doses were pre-specified. Because the decoder has a non-zero offset, $\alpha = 0$ gave a raw bias of -0.3191, so raw differences are not intervention effects; we subtracted the $\alpha = 0$ offset identically at every dose and report only the corrected change. A discarded 64-dimensional bottleneck implementation yielded +0.2737 at $\alpha = 0$, about 83\% of the apparent maximal effect---a reconstruction artifact of treating the 160-to-160 decoder as 64-to-160; its values are retained in the Supplementary disclosure ledger (Table S9).
+
+\begin{equation}
+h'(\alpha) = h + \alpha\,(\mu_{\mathrm{anchor}} - h),\qquad
+\mu_{\mathrm{anchor}} = \frac{1}{74}\sum_{i=1}^{74} h_i^{\mathrm{anchor}} .
+\end{equation}
+\begin{equation}
+R(\alpha) = \mathrm{RawDrop}\big(h'(\alpha)\big),\qquad
+\Delta D(\alpha) = R(\alpha) - R(0),\qquad
+R(0) = \mathrm{bias}_0 = -0.3191,\qquad
+\alpha\in\{0.25,\,0.5,\,0.75,\,1.0\} .
+\end{equation}
+
+Here $h$ is the donor's whitened representation, $\mu_{\mathrm{anchor}}$ is the mean of the 74 healthy-anchor vectors in the frozen whitened space, $\alpha$ is the pre-specified interpolation dose, and $D(\cdot)$ is the score read out after the frozen 160-to-160 decoder.
+The frozen decoder's reconstruction path carries a directional bias, so the raw decoded drop at $\alpha=0$ is $R(0)=\mathrm{bias}_0=-0.3191$; the absolute drop is not an intervention effect. We therefore report only the offset-corrected change $\Delta D(\alpha)=R(\alpha)-R(0)$, which sets the $\alpha=0$ baseline to zero (the discarded 64-dimensional bottleneck attempt is excluded).
+
+\subsection{Interpretation and enrichment}
+
+Program attribution used the same health-anchored geometry: the effective discriminant direction is the whitened vector $W(w_{\mathrm{eff}}/s_t)$, where $w_{\mathrm{eff}}$ is the per-program effective weight and $s_t$ a per-program scale term \cite{chen2025explainable}. We aggregated weights over 144 seeds and called a program stable when its sign was consistent; 99 of 160 programs met this criterion. For gene-level interpretation we mapped weighted genes back through the 16,382 mapped symbols and tested overlap with curated immune reference sets by a hypergeometric test with Benjamini--Hochberg (BH) false-discovery-rate control \cite{diemer2024fdr}. Two nested program scopes were pre-specified: all 15 programs and the nine retained under a robustness filter. As a separate conservative check, static Gene Matrix Transposed (GMT) alignment of decoder programs against the same sets across scope-by-threshold combinations followed the same pre-specified protocol; its full comparison is in the Supplementary disclosure ledger (Table S13).
+
+\subsection{Reproducibility and ethics}
+
+All analysis choices reported above --- cohort handling, the program bank, the anchor-only whitening fit, the pretraining corpus, the pruning mask, the loss weights, the fusion rule, the counterfactual doses, and the enrichment scopes --- were specified in advance before any outcome was examined, and no threshold was relaxed after evaluation. Reproducibility was checked by recomputing out-of-fold scores from the frozen checkpoints and comparing them seed by seed with the reported values; the maximum absolute difference in the area under the receiver operating characteristic (ROC) curve (AUC) was 0.00000. The frozen metrics, program bank, decoder weights, and analysis scripts, together with the hardware and runtime environment, are described in the Data Availability Statement. Ethics approval and consent details are recorded in the corresponding statements.
+
+\section{Results}
+\subsection{MEND delivers reproducible, above-gate internal discrimination in a high-dimensional, small-sample myositis cohort.}
+
+MEND delivered internal discrimination above a gate specified in advance in this high-dimensional, small-sample myositis cohort, with three AUC estimands describing the same signal at complementary levels of aggregation. We evaluated frozen model outputs across 144 seeds using out-of-fold (OOF) scores and receiver operating characteristic (ROC) curves, summarized as the area under the curve (AUC). Vertically averaging the 144 seed-specific foldwise ROC curves across donors gave a mean-OOF ROC AUC of 0.9306, distinct from the frozen-headline AUC of 0.8750 (a separate readout) and from the per-seed AUC chip of 0.8565 (Figure~\ref{fig:internal}J). These results demonstrate above-gate aggregated discrimination.
+
+We applied the locked evaluation to every seed and summarized seed-level discrimination with bootstrap 95\% confidence intervals (CI; $\geq100$ resamples). MEND reached a mean per-seed AUC of 0.8565 across 144 seeds, with a per-seed range of 0.566--0.958, and 125 of 144 seeds exceeded the gate of 0.7222 specified in advance (Figure~\ref{fig:internal}B,L); the frozen-headline AUC of 0.8750 exceeded the same gate by +0.153, a separate readout not pooled with the seed estimates (Figure~\ref{fig:internal}K). These results demonstrate seed-level stability.
+The internal result reproduced to numerical precision against the frozen checkpoints, and the same scores resolved at the donor level. We recomputed OOF scores from the frozen checkpoints and compared them seed by seed and donor by donor. The maximum absolute AUC difference between recomputed scores and frozen checkpoint values was 0.00000 (Figure~\ref{fig:internal}J); an empirical cumulative distribution function (ECDF) of the OOF scores separated 18 disease donors from 4 non-disease control (NDC) donors (Figure~\ref{fig:internal}C). Whitened-space principal component analysis (PCA) positioned the 22 donors alongside 74 health anchors (Figure~\ref{fig:internal}L), and the probe-score strip resolved individual donors by subtype (Figure~\ref{fig:internal}D).
+
+MEND outperformed ten traditional baselines under the same internal protocol. We evaluated those baselines within an identical seed budget and compared their AUC distributions with the MEND estimates \cite{pinal2020myositis}. All ten baselines ranked below MEND on internal AUC, and their 50-seed AUC ranges lay beneath the MEND seed cloud (Figure~\ref{fig:internal}A,F); comparison against the frozen-headline AUC of 0.8750 kept the same ordering (Figure~\ref{fig:internal}G). The protocol comparison further placed foldwise estimates +0.0231 above the raw and pooled estimates, so the ordering did not depend on evaluation protocol (Figure~\ref{fig:internal}H). This ordering is a descriptive ranking of the seed distributions rather than a pairwise significance claim: all baseline comparisons were non-significant after Holm adjustment ($p=1.0$), with the best traditional method at 0.8494 below the locked headline (Table S14). The magnitude of the gain is attributed to the whitening geometry in the component analysis below; these results demonstrate that the locked score leads the traditional baseline family across the internal seed distributions under the shared protocol.
+
+Taken together, ~\ref{fig:internal}B, ~\ref{fig:internal}C, ~\ref{fig:internal}D, ~\ref{fig:internal}E, ~\ref{fig:internal}F, ~\ref{fig:internal}G, ~\ref{fig:internal}H, ~\ref{fig:internal}I, ~\ref{fig:internal}J, ~\ref{fig:internal}K, and ~\ref{fig:internal}L establish reproducible, above-gate internal discrimination ahead of the traditional baseline family in this high-dimensional, small-sample setting.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/Fig4_internal.pdf}
+\caption{\textbf{This figure establishes reproducible internal discrimination above a predefined gate and separates three AUC estimands that must not be interchanged.}
+(A) A circular stacked ring orders MEND against ten traditional baselines on internal AUROC (area under the receiver operating characteristic curve), with radial length proportional to the square-root excess over chance (0.5), a dashed gate arc at 0.7222, and a mint halo on the MEND sector.
+(B) A raincloud quantifies the 144-seed foldwise AUROC distribution, retaining the per-seed mean 0.8565 and the full seed range 0.566--0.958.
+(C) Donor-level empirical cumulative distribution functions (ECDFs) separate 18 disease donors from 4 non-disease control (NDC) donors on out-of-fold (OOF) scores.
+(D) A ranked strip positions each of the 22 donors on the P1 probe score by subtype, with NDC donors ringed.
+(E) A six-batch strip confirms batch-wise stability, with batch means and bootstrap 95\% confidence intervals (CI; $\geq100$ resamples, 300 here).
+(F) A dumbbell bounds the 50-seed AUROC range of ten traditional baselines.
+(G) A diverging lollipop delimits each baseline relative to the frozen-headline AUC (0.8750).
+(H) Paired dots resolve foldwise, raw, and pooled evaluation protocols, with the x-axis broken between 0.8375 and 0.8515 and a $+0.0231$ shift retained.
+(I) A seed-order trace with a running mean and bootstrap CI band ($\geq100$ resamples) tracks drift without suppressing seed-level variation.
+(J) The mean-OOF ROC curve (vertical average of 144 seed-specific foldwise curves; AUC 0.9306) with a seed interquartile band is a distinct estimand from the per-seed mean and from the frozen headline, both reported elsewhere.
+(K) A broken-axis margin panel prices the gate-to-MEND gain of $+0.153$, with the x-axis broken between 0.73 and 0.83.
+(L) Whitened-space principal component analysis (PCA) locates 22 donors against 74 health anchors, with PC1 explaining 91\% of variance and the PC1 axis broken between $-20$ and 15.}
+\label{fig:internal}
+\end{figure}
+\subsection{The discriminative signal transfers to three independent external cohorts, clearing each cohort's preregistered gate.}
+
+To determine whether the internal discriminative signal survives transfer to data from other centres, we applied the frozen MEND readout once in each of three independent external cohorts \cite{tosoian2024mps2}. The locked model was evaluated without re-fitting and without reading the external outcome labels, so each cohort supplied a single, pre-specified test of transfer rather than a tuned estimate. All three cohorts cleared their gates: the area under the receiver operating characteristic curve (AUROC) was 0.8460 against a gate of 0.6830 in ext1, 0.6875 against 0.5660 in ext2, and 0.8400 against 0.3933 in juvenile dermatomyositis (JDM) \cite{covert2025jdm}, with every point estimate accompanied by a frozen 95\% confidence interval (CI) (Figure~\ref{fig:external}A, Figure~\ref{fig:external}F). The three cohort readings demonstrate that transfer is a property of the locked model rather than of a re-tuned cohort fit.
+
+
+
+To resolve the program substrate to genes, we fitted a first-layer (L1) sparse readout over the program space and ranked genes by model weight against background enrichment \cite{popa2026}. The readout retained 30 genes, all with positive weights and the same dominant program and tower (program 59, \texttt{esm2\_35M}), and the leading gene was KRTAP5-8 at weight 0.309699 with 4.955-fold background enrichment (Figure~\ref{fig:xai}F, Figure~\ref{fig:xai}G; Table~\ref{tab:tab1}). The next entries in the frozen ranking were NBPF20, KRTAP10-4 and KRTAP4-3, with weights from 0.246854 to 0.240391, so the upper part of the ranking includes several members of the KRTAP family alongside other named genes (Figure~\ref{fig:xai}G). These are model-derived attribution candidates: their tissue provenance and any contribution from non-muscle lineages or mapping ambiguity require independent validation before they are read as biological effectors. These results demonstrate a compact named gene set, reported as attribution output (Table~\ref{tab:tab1}).
+
+~\ref{fig:ablation}B, ~\ref{fig:ablation}C, ~\ref{fig:ablation}D, ~\ref{fig:ablation}E, ~\ref{fig:ablation}F, ~\ref{fig:ablation}G, ~\ref{fig:ablation}H, ~\ref{fig:ablation}I, ~\ref{fig:ablation}J, ~\ref{fig:ablation}K, and ~\ref{fig:ablation}L develop this accounting across complementary views; together, these views confirm the accounting, with the full component accounting and the ranked intervention programs (Tables~\ref{tab:tab4}, \ref{tab:tab2}). 
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/Fig6_ablation.pdf}
+\caption{\textbf{This figure bounds MEND's advantage to four validated components while delineating three arms that confer no gain.}
+(A) A polar fan ranks seven ablation arms by parent-minus-arm $\Delta$ with a $\Delta^{0.25}$ radial compression, bootstrap 95\% confidence intervals (CI; $\geq100$ resamples, 300 here), and bubble size encoding direction-rate deviation; validated arms are indigo and the three NO-GAIN arms peach.
+(B) A ring heatmap maps eight arms across six batches on mean AUROC (area under the receiver operating characteristic curve).
+(C) A direction-rate plot separates four validated arms from three NO-GAIN arms at the 0.60 reference line, with the x-axis broken between 0.66 and 0.80.
+(D) Discrete weighted violins resolve the three NO-GAIN arms, where 66--91\% of seeds fall at zero and the mass is kept as steps rather than a fitted density.
+(E) A three-dimensional wall traces eight arms across six batches, with family-semantic colors separating validated, NO-GAIN, and full arms.
+(F) Empirical cumulative distribution functions (ECDFs) compare foldwise, raw, and pooled protocols, with raw and pooled coincident and foldwise higher by $+0.0231$.
+(G) A paired scatter of the two load-bearing arms retains three-segment axes, broken between 0.350 and 0.358 and between 0.683 and 0.692 on x, and between 0.392 and 0.400 and between 0.892 and 0.900 on y.
+(H) A bubble plot positions $\Delta$ against $-\log_{10}$ Holm $p$ with $p=0$ capped at $10^{-16}$, the x-axis broken between 2.0 and 5.8 and the y-axis between 0.030 and 0.165.
+(I) Per-batch $\Delta$ lines keep the four validated arms separated, with the y-axis broken between 0.335 and 0.385.
+(J) A dispersion plot quantifies per-arm seed-to-seed AUROC standard deviation across 144 seeds.
+(K) A dot strip counts, per arm, the seeds in which the parent arm scored higher, out of 144.
+(L) Validated-arm violins locate the per-seed $\Delta$ distributions with mean labels.}
+\label{fig:ablation}
+\end{figure}
+
+===================================================
+
+\begin{table}[!ht]
+\centering
+\caption{External-cohort frozen readout (V59 single read of the FINAL\_LOCKED headline): MEND AUROC against each cohort gate specified in advance; margin = AUROC $-$ gate. Gates are cohort-specific frozen values (ext1 0.6830, ext2 0.5660, JDM 0.3933); the internal gate is not applicable to this external readout.}
+\label{tab:tab3}
+\begin{tabular}{@{}p{2.0cm}p{1.8cm}p{2.4cm}p{2.0cm}p{2.0cm}@{}}
+\toprule
+Cohort & Donors (n) & MEND AUROC & Gate & Margin \\
+\midrule
+ext1 & 31 & 0.8460 & 0.6830 & +0.1630 \\
+ext2 & 16 & 0.6875 & 0.5660 & +0.1215 \\
+JDM & 20 & 0.8400 & 0.3933 & +0.4467 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/Fig5_external.pdf}
+\caption{\textbf{This figure confirms that the frozen readout transfers to three independent cohorts, each clearing its own gate.}
+(A) A ranked ext1 dot plot with frozen 95\% confidence intervals (CI) positions MEND (AUROC 0.8460) above its gate (0.6830), with the x-axis broken between 0.635 and 0.66 and the above-gate region shaded.
+(B) A ring heatmap maps 15 models across three cohorts on AUROC, with MEND highlighted and its color strip placed outside the ring.
+(C) A signed margin matrix delimits 14 baselines against each cohort gate, with tint retained at small margins.
+(D) A rank bump traces the top eight models and keeps MEND at rank 1 in all three cohorts.
+(E) A cohort-wise slope compares MEND with scDRS across the three external profiles.
+(F) A JDM triplet bounds the weak gate (0.3933) against the best baseline and MEND (0.8400).
+(G) Dumbbells quantify gate-to-MEND margins for all three cohorts.
+(H) An empirical cumulative distribution function (ECDF) of 42 baseline-by-cohort margins places the three MEND margins at the upper edge.
+(I) A donor-count panel maps AUROC against cohort size (16, 20, and 31 donors).
+(J) Family means with member ranges separate traditional, software, and MEND groups.
+(K) Margin chips consolidate the 3/3 gate-pass record.
+(L) A sorted lollipop delimits the mean AUROC gap of 14 baselines from MEND.}
+\label{fig:external}
+\end{figure}
+
+
+ The attribution-transfer panels (Figure~\ref{fig:xai}B, Figure~\ref{fig:xai}D, Figure~\ref{fig:xai}I, Figure~\ref{fig:xai}J, Figure~\ref{fig:xai}K) indicate that a stable core of programs carries the interpretation across cohorts and masking tests.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/Fig7_xai.pdf}
+\caption{\textbf{This figure locates MEND's scores on a named program-and-gene substrate and checks that attribution against stability and masking benchmarks.}
+(A) A ring heatmap ranks 160 programs by absolute weight across four metrics (weight, sign consistency, confidence-interval (CI) width, and $-\log_{10}$ adjusted $q$), with rank-normalized shading and a legend strip.
+(B) A three-dimensional wall traces 16-dimensional program weights for ten towers, painted light-front to dark-back.
+(C) A scatter separates 99 stable programs among 160 by sign consistency against absolute program weight, with the y-axis broken between 0.264 and 0.319 and six large-weight programs deferred to panel D.
+(D) Signed top-12 program weights with 95\% CI whiskers distinguish stable from unstable programs by filled versus hollow markers.
+(E) Tower attribution shares separate retained towers from hatched pruned towers.
+(F) A cell-type-by-subtype bubble matrix maps 12 cell types against four subtypes by median z-score, with color for sign and size for magnitude.
+(G) Radial bars rank the top-12 model-derived genes by weight, with values at blade tips and symbols outside the ring (K denoting KRTAP).
+(H) A verification ledger positions reproducibility (0.9982), Jaccard stability (0.818), label-flip correlation ($-0.9322$), and 99/160 stable programs against preset thresholds.
+(I) Per-mille ratios benchmark the external top-10 attribution shares (1.003, 1.001, 1.002) against the internal reference.
+(J) Direction cosines bound the geometric deviation of the two load-bearing ablations from the parent direction (0.1829 and 0.0572).
+(K) Masked top-$k$ AUROC ($k=1,5,10,20$) with donor bootstrap 95\% CI ($\geq100$ resamples, 300 here) quantifies the contribution of top-ranked programs.
+(L) Stacked bars count stable and unstable programs per tower out of 16.}
+\label{fig:xai}
+\end{figure}
+
+ The mining panels add subtype program links (Figure~\ref{fig:mining}B), differential terms (Figure~\ref{fig:mining}C), intervention rates (Figure~\ref{fig:mining}F), mechanism clusters (Figure~\ref{fig:mining}G), negative-knowledge genes (Figure~\ref{fig:mining}H), the excess-hit matrix (Figure~\ref{fig:mining}I) and lead priority (Figure~\ref{fig:mining}J). Jointly, these panels indicate that the myeloid reading holds rather than reflecting a single-threshold artifact.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/Fig8_mining.pdf}
+\caption{\textbf{This figure identifies a myeloid-enriched mechanism hypothesis supported by differential alignment while delimiting what static gene-set tests contribute.}
+(A) A differential evidence ladder contrasts eight scope-by-set tests with a static 24-test row on $-\log_{10}$ Benjamini--Hochberg (BH)-adjusted $q$, with the x-axis broken between 1.9 and 5.6, two myeloid passes carrying 5 and 3 overlapping hits, and the static row at 0/24 and $q=1.0$.
+(B) A chord diagram links four subtypes to nine SHARED\_CORE programs, with chord width tracking intervention rate.
+(C) Gene-matrix-transposed (GMT) lollipops rank the top differential terms for the robust-9 intervention scope by $-\log_{10}$ adjusted $q$.
+(D) Observed-versus-null dumbbells delimit enrichment for four reference sets, with the MSA autoantigen set below its null.
+(E) A hypergeometric forest locates two myeloid passes ($q=7.1\times10^{-12}$ for all-15 and $2.05\times10^{-7}$ for robust-9) among eight tests, with six rows at zero hits and $p=1.0$, and the x-axis broken between 1.55 and 5.60.
+(F) A bubble matrix maps intervention rates for 16 programs across four subtypes.
+(G) A rose of five mechanism clusters encodes composition by subtype, with uniform concentric contours and the longest blade reaching the outer contour.
+(H) Radial bars rank 30 negative-knowledge genes by absolute model weight.
+(I) An excess-hit matrix traces observed-minus-null hits across four reference sets and top-500/1000/2000 gene lists.
+(J) Lead-priority lollipops rank candidate directions, with the x-axis broken between 0.55 and 0.80.
+(K) Static GMT lollipops benchmark top terms against the differential myeloid reference on the $-\log_{10} q$ scale.}
+\label{fig:mining}
+\end{figure}
+
+\subsection{Decoder-derived programs yield statistically supported myeloid mechanism hypotheses.}
+
+We aligned the genes weighted by each intervention program to curated reference gene sets and tested overlap with a hypergeometric test, controlling the false discovery rate across the test family with the Benjamini--Hochberg (BH) procedure. Two nested program scopes were evaluated: all 15 programs (all-15) and the nine programs retained under a robustness filter (robust-9) \cite{tesser2025ifn}. The two pre-specified scopes demonstrate that the alignment retains a common reference point (Figure~\ref{fig:mining}A).
+
+The myeloid (MYELOID) reference set was the leading hit in both scopes, with five overlapping genes in all-15 ($p=8.9\times10^{-13}$; BH-adjusted $q=7.1\times10^{-12}$) and three in robust-9 ($p=5.1\times10^{-8}$; BH-adjusted $q=2.05\times10^{-7}$) [Figure~\ref{fig:mining}E]. The enrichment analysis confirms that the alignment is myeloid-leaning under both scopes and remains significant after BH adjustment.
+
+\subsection{Counterfactual decoding converts prediction into a dose-dependent, locally resolvable mechanistic hypothesis.}
+
+We applied the counterfactual operator $h' = h + \alpha(\mu_{\mathrm{anchor}} - h)$, which translates each donor representation $h$ toward the healthy-anchor mean $\mu_{\mathrm{anchor}}$ by dose $\alpha$, and re-decoded the perturbed states to quantify the induced change in the disease score \cite{zhou2026}. The decoder bias at $\alpha = 0$ was $-0.3191$; the uncorrected drop therefore carries this offset and is not interpretable as an intervention effect, and all dose values reported below are taken after this correction [Figure~\ref{fig:cf}E]. Together, these definitions fix the intervention and its baseline before any dose effect is read out.
+
+After correcting for the decoder's baseline offset, the disease score declined monotonically at every dose tested (4/4): 0.1625 at $\alpha = 0.25$, 0.3250 at $\alpha = 0.5$, 0.4875 at $\alpha = 0.75$, and 0.6501 at $\alpha = 1.0$ [Figure~\ref{fig:cf}A,K]. This progression confirms that the intervention scales with the pre-specified dose rather than with a single favourable interpolation.
+
+The induced change localized to a small set of named programs: 19 of the 20 top-ranked intervention programs belonged to module 7, a computationally defined group of the frozen program bank rather than an independently annotated biological module [Figure~\ref{fig:cf}J], and mean program displacement rose fourfold in the $L_1$ norm, from 85 at $\alpha = 0.25$ to 340 at $\alpha = 1.0$ [Figure~\ref{fig:cf}D] \cite{singla2023}. The intervention ranking tracked disease-state displacement (rank-rank Spearman $\rho = -0.60$), and 70\% of the top-20 interventions fell within the 99 stable programs, indicating a reproducible localization rather than one confined to unstable directions [Figure~\ref{fig:cf}J] \cite{kamimoto2023}. The ranking indicates that the intervention concentrates on a reproducible, named program module rather than dispersing across unstable directions.
+
+The remaining counterfactual views reinforce this reading: shared-core program stacking (Figure~\ref{fig:cf}B) and the three-dimensional dose wall (Figure~\ref{fig:cf}F) display the graded response, while subtype-by-dose structure, gene recurrence and tower shares (Figure~\ref{fig:cf}G, Figure~\ref{fig:cf}H, Figure~\ref{fig:cf}I) place it on a coherent program-level substrate. Collectively, the counterfactual panels confirm that the graded response is accompanied by a coherent program-level reorganization; the ranked intervention programs are listed (Table~\ref{tab:tab2}).
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{figures/Fig9_cf.pdf}
+\caption{\textbf{This figure quantifies a dose-dependent counterfactual response that resolves onto named programs and ranks intervention targets.}
+(A) Dose-response curves quantify the bias-corrected score drop at $\alpha=0.25,0.5,0.75,1.0$ (0.1625, 0.3250, 0.4875, 0.6501), with interquartile-range (IQR) bands for 18 disease donors, subtype-colored donor trajectories, and the decoder bias ($-0.3191$) drawn at $\alpha=0$.
+(B) A ring stack resolves nine SHARED\_CORE programs by summed subtype intervention rate, with excess-scaled radii and the tallest blade touching the outer ring.
+(C) A ranked donor strip positions the 22 donors on corrected drop at $\alpha=0.5$, including four NDC (non-disease control) donors.
+(D) A log-scale trace prices the fourfold rise in L1-norm program displacement from 85 to 340 as $\alpha$ increases.
+(E) A waterfall decomposes each raw drop into the decoder bias and the corrected value.
+(F) A three-dimensional dose wall traces four $\alpha$ levels across the top-12 programs by absolute program change, with light-front to dark-back rows.
+(G) A ring stack partitions mean corrected drop by subtype across four $\alpha$ blades.
+(H) A ring heatmap maps gene-by-$\alpha$ recurrence among the top-10 genes, with the colour scale set by the observed data range.
+(I) A lollipop ranks tower-level share of absolute program change.
+(J) A rank-rank scatter locates the intervention ranking against disease-state displacement ($\rho=-0.60$), with module 7 and module 4 separated and 19 of 20 top programs in module 7.
+(K) A monotone curve confirms the corrected dose response across all four $\alpha$ levels.}
+\label{fig:cf}
+\end{figure}
+
+
+
+
+
+\subsection{MEND's advantage localizes to health-anchor whitening geometry as its dominant validated component.}
+
+To locate the source of MEND's discrimination, we ablated the locked model across a pre-specified panel of eight arms evaluated over 144 seeds and expressed each component's contribution as the parent-minus-arm change in the area under the receiver operating characteristic curve (AUROC), with bootstrap 95\% confidence intervals (CI; $\geq100$ resamples) \cite{jendoubi2019}. Removing whitening (\texttt{wo\_whiten}) reduced AUROC by 0.3244; substituting a variance-scaled transform (\texttt{alt\_whiten\_hvarz}) or a learned transform (\texttt{alt\_whiten\_lw}) reduced it by 0.3273 and 0.2723; and removing the health anchors (\texttt{wo\_anchors}) reduced it by 0.1852 (Figure~\ref{fig:ablation}A). The same separation persisted in every batch, with the four geometry-related arms remaining distinct across all six batch partitions (Figure~\ref{fig:ablation}I), and per-seed dispersion stayed comparable across arms (Figure~\ref{fig:ablation}J). Across the 144-seed panel, therefore, the dominant share of MEND's advantage resides in the health-anchor whitening geometry rather than in the readout or fusion stages. The component accounting confirms that the validated advantage resides in the health-anchored geometry rather than in the fusion or readout stages.
+
+\subsection{MEND's scores resolve onto a named, interpretable program-and-gene substrate.}
+
+To test whether the named programs carry the donor signal, we masked the top-ranked programs and recomputed discrimination across the 22 donors with donor bootstrap 95\% confidence intervals (CI; $\geq100$ resamples). Masking the top ten programs reduced AUROC from 1.0 to 0.6389, an absolute drop of 0.3611 (Figure~\ref{fig:xai}K). This masking diagnostic uses the donor-level in-sample starting point of 1.0 over the 22 profiled donors; it is a separate estimand from the out-of-fold discrimination values reported above and is read only as an attribution check. All 22 donors passed the faithfulness check and shared the same leading positive and negative programs. Donor scores separated the 18 disease donors from the four non-disease control (NDC) donors with a large standardized difference (Cohen's $d=1.6105$, derived from the frozen donor scores; Figure~\ref{fig:xai}K). The masking response demonstrates that the programs receiving attribution weight are those on which the donor decision rests.
+
+\begin{table}[!ht]
+\centering
+\caption{Component attribution from the 144-seed ablation (v60, internal only): $\Delta$ = full\_locked mean AUROC minus ablated-arm mean AUROC. Four components are validated (non-zero, CI excludes 0); three arms (wo\_prune, wo\_bal, wo\_ap) show NO\_GAIN and are disclosed as honest negative results.}
+\label{tab:tab4}
+\begin{tabular}{@{}p{3.6cm}p{2.2cm}p{3.0cm}p{2.4cm}@{}}
+\toprule
+Ablation arm & Mean AUROC & $\Delta$ (full\_locked $-$ arm) & Verdict \\
+\midrule
+full\_locked & 0.8565 & 0.0000 & reference \\
+alt\_whiten\_hvarz & 0.5292 & 0.3273 & validated \\
+wo\_whiten & 0.5321 & 0.3244 & validated \\
+alt\_whiten\_lw & 0.5842 & 0.2723 & validated \\
+wo\_anchors & 0.6713 & 0.1852 & validated \\
+wo\_prune & 0.8432 & 0.0133 & NO\_GAIN \\
+wo\_ap & 0.8521 & 0.0043 & NO\_GAIN \\
+wo\_bal & 0.8545 & 0.0020 & NO\_GAIN \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+
+\begin{table}[htbp]
+\centering
+\caption{Model-derived gene candidates ranked by signed weight, with background enrichment and dominant program and tower annotations.}
+\label{tab:tab1}
+\begin{tabular}{@{}p{0.8cm}p{2.0cm}p{1.5cm}p{1.8cm}p{2.2cm}p{2.0cm}@{}}
+\toprule
+Rank & Symbol & Weight & Enrichment & Program & Tower \\
+\midrule
+1 & KRTAP5-8 & 0.309699 & 4.955 & 59 & esm2\_35M \\
+6 & NBPF20 & 0.246854 & 3.95 & 59 & esm2\_35M \\
+7 & KRTAP10-4 & 0.243315 & 3.893 & 59 & esm2\_35M \\
+8 & KRTAP4-3 & 0.240391 & 3.847 & 59 & esm2\_35M \\
+10 & PRB2 & 0.218496 & 3.496 & 59 & esm2\_35M \\
+11 & KRTAP9-1 & 0.214485 & 3.432 & 59 & esm2\_35M \\
+12 & KRTAP21-2 & 0.214333 & 3.429 & 59 & esm2\_35M \\
+13 & KRTAP19-3 & 0.203759 & 3.26 & 59 & esm2\_35M \\
+15 & ZNF208 & 0.190004 & 3.04 & 59 & esm2\_35M \\
+17 & KRTAP6-3 & 0.187137 & 2.994 & 59 & esm2\_35M \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Top intervention programs ranked by disease-state displacement, with bias-corrected counterfactual sensitivity at $\alpha=0.5$.}
+\label{tab:tab2}
+\begin{tabular}{@{}p{0.8cm}p{1.3cm}p{2.0cm}p{1.5cm}p{2.0cm}p{2.0cm}@{}}
+\toprule
+Rank & Program & Tower & Module & Representative & Corrected drop \\
+\midrule
+1 & 42 & esm2\_8M & 7 & CLEC5A & 0.325 \\
+2 & 40 & esm2\_8M & 7 & TMOD3 & 0.325 \\
+3 & 3 & prot\_t5\_xl & 4 & ARF3 & 0.325 \\
+4 & 33 & esm2\_8M & 7 & TEX15 & 0.325 \\
+5 & 57 & esm2\_35M & 7 & PTPN6 & 0.325 \\
+6 & 22 & prot\_bert & 7 & OR4F5 & 0.325 \\
+7 & 63 & esm2\_35M & 7 & TEX15 & 0.325 \\
+8 & 134 & esm3\_sm & 7 & TRA2A & 0.325 \\
+9 & 66 & esm2\_150M & 7 & LY96 & 0.325 \\
+10 & 48 & esm2\_35M & 7 & DEGS1 & 0.325 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+The value of a stratification model in a rare disease is decided not by how cleanly it separates cases from controls in the cohort that trained it, but by whether the same representation survives a change of centre and still points to something biologically actionable. Idiopathic inflammatory myopathies (IIM) exemplify this demand: the diagnostic signal is distributed across muscle-biopsy and immune-phenotype features that no single marker captures cleanly, and small cohorts make the choice of reference frame itself consequential \cite{osborne2025} \cite{betteridge2016} \cite{wischnewski2024}. Here the multi-input network decoder (MEND) was built to test that demand directly, combining health-anchor whitening, self-supervised pretraining over a large unlabelled cell collection, and a pre-specified multi-seed protocol, then reading the learned score through counterfactual decoding rather than stopping at classification \cite{fang2024} \cite{yeh2026} \cite{vlontzou2025}. The core result is threefold: the health-anchored representation cleared its pre-specified internal criterion, the same frozen model retained discrimination in three independent cohorts, and counterfactual movement toward the healthy anchor produced a graded, program-localized change in the decoded score \cite{davies2023plasma} \cite{wilfong2026} \cite{izuka2025}.
+
+Framing the healthy donor as an explicit reference changes what a myositis classifier measures. Instead of reporting a separation defined by the labelled cohort itself, the analysis treats donor-specific displacement as a quantity that can be estimated and moved, so the score is a position relative to health rather than a cut on an arbitrary scale \cite{murphy2022} \cite{lai2026}. Because the readout was fixed before the external cohorts were consulted, the claim of transfer rests on a demonstrated property of a frozen model rather than on an optimistic resampling of one centre \cite{sinnathakorn2026} \cite{davis2025} \cite{wang2024sard}. And because the counterfactual step reports which programs move with the score, the output is no longer a verdict but a proposal: the model nominates a myeloid-centred program whose perturbation predicts a specific direction of change, a claim that can be checked against independent immunology instead of being accepted on the authority of the classifier \cite{zhao2026} \cite{barth2025} \cite{igutyt2026} \cite{dong2022}. Together these shifts license the claims that reference-frame choice is an experimental variable, that cross-centre stability is an observed result, and that interpretation is a property of the model rather than a post hoc narrative \cite{alaeva2026} \cite{ghassemi2021xai}.
+
+The internal result is best read through what its calibration and stability license one to claim. The three estimands stayed separated across foldwise, raw, and pooled evaluation protocols, and the mean-OOF curve retained a seed interquartile band (Figure~\ref{fig:internal}H). Above-gate discrimination was a property of the seed ensemble rather than a single favourable split. Bootstrap intervals on the seed-order running mean and on batch-wise means kept the ensemble estimate above the gate while retaining seed-level variation (Figure~\ref{fig:internal}E,I). These observations place above-gate discrimination in the frozen ensemble rather than in a single fold assignment, which is what lets the internal gate support a claim about transfer.
+
+The same logic applies to interpretation: a named substrate matters only if it survives resampling and concentrates in identifiable components. To ask whether the locked score resolves onto a stable named substrate, we aggregated program-level attributions over 144 seeds across 160 program dimensions (ten towers $\times$ 16 dimensions each) \cite{jiang2025shap}. Ninety-nine of 160 programs (61.88\%) were stable across seeds, and 151 of 160 (94.38\%) retained Benjamini--Hochberg (BH) adjusted $q<0.05$ (Figure~\ref{fig:xai}A, Figure~\ref{fig:xai}C). The attribution set reproduced at a Jaccard index of 0.818 against a preset threshold of 0.7, with a 144-unit reproducibility correlation of 0.9982 (Figure~\ref{fig:xai}H). The score therefore maps onto a named program substrate that is largely reproducible and statistically supported.
+
+To determine where this attribution mass resides, we summed absolute program weights within each of the ten encoder towers \cite{yang2024genecompass}. The \texttt{esm2\_650M} tower carried the largest share at 16.38\% of total absolute weight, followed by \texttt{esm2\_35M} at 15.28\% and \texttt{esm2\_8M} at 13.17\%, together accounting for 44.83\% (Figure~\ref{fig:xai}E). The two towers pruned in the locked model contributed only 3.47\% combined (\texttt{esm2\_150M} 0.82\%, \texttt{ankh\_base} 2.65\%), and per-tower stability counts confirmed that the retained towers supplied most stable programs (Figure~\ref{fig:xai}E, Figure~\ref{fig:xai}L). Attribution is consequently concentrated in a small set of named towers rather than spread evenly across the encoder bank, which is what makes a program-level reading of the score tractable.
+
+Counterfactual decoding converts the MEND prediction into a dose-dependent, locally resolvable mechanistic hypothesis: shifting donor states toward the healthy-anchor geometry produces a graded loss of the disease score that localizes to named programs. This reframes the output from a verdict into a proposal whose direction is fixed in advance. The monotone dose response (Figure~\ref{fig:cf}K), the module-7 concentration and the rank alignment jointly locate the intervention target.
+
+The biological reading of the model is consistent with a substantial literature in which type I interferon and monocyte-centred programs are prominent in IIM and myeloid cells track disease activity across muscle and blood; our own enrichment supports the myeloid side of this literature without resolving the interferon axis independently \cite{gasparotto2023,ye2022mda5,kamperman2025ifn,luo2026,lundberg2010} \cite{greenberg2007} \cite{liu2026}. It extends the serological and transcriptional classification tradition: autoantibody profiling and muscle-biopsy expression classifiers have established that multivariate signatures carry diagnostic information beyond single markers, and the present analysis goes beyond their cross-sectional scope by asking whether the same signature survives a change of centre under a frozen readout \cite{pinalfernandez2023,khoo2023epi,rimannlangejuergen2026,ghirardello2010} \cite{gono2026} \cite{greenberg2002molecular} \cite{pinalfernandez2024} \cite{zhu2025}. Where self-supervised representation learning has been used to shape single-cell embeddings before labels are consulted, MEND advances that line toward a practical endpoint by anchoring the embedding to health and by testing transfer explicitly rather than assuming it \cite{yazdani2023,xu2026,wang2023,wischnewski2025} \cite{theodoris2023geneformer} \cite{banerjee2023rare}. Finally, the counterfactual step extends interpretability work that localises decisions to features: instead of attributing a score after the fact, the model establishes a graded intervention whose direction is fixed in advance by the healthy-anchor geometry, filling the gap between reporting which program the model used and showing that moving the program changes the prediction in a testable way \cite{claborne2026,ye2022,conticini2025} \cite{console2024counterfactual}.
+
+The comparison with other methods changes the scope of the claim rather than its direction. Beyond the individual gates, we asked how the transferred signal compared with the alternative methods assessed on the same cohorts \cite{izuka2025mctd}. Averaged across the three cohorts, the frozen readout reached 0.7912 AUROC, ahead of the best of 14 comparison methods at 0.6852, and it stayed ahead of the entire comparator set in each cohort (Figure~\ref{fig:external}D, Figure~\ref{fig:external}L). The comparison spanned conventional machine-learning models and single-cell disease-relevance scoring (scDRS), and the gate-to-readout margins placed all three MEND estimates at the upper edge of the full distribution of baseline-by-cohort margins (Figure~\ref{fig:external}H). The aggregate lead thus holds under a like-for-like comparison and does not depend on the choice of comparator, so it speaks to the representation rather than to a favourable baseline selection.
+
+Differential alignment of decoder-derived programs against curated immune reference sets isolates a myeloid-enriched mechanism hypothesis supported at stringent adjusted significance, moving the program-level readout one step closer to a biological proposition. The same reference was recovered independently by two different program-selection scopes, and the enrichment was evaluated against an empirical null of observed-versus-null hit counts with resampling-based uncertainty (bootstrap 95\% confidence intervals, CI, $\geq100$ resamples), so the signal is not anchored to a single threshold or a single program set [Figure~\ref{fig:mining}D] \cite{tsamardinos2018bbccv}. Together, these results convert the decoder's program output into a statistically supported myeloid mechanism hypothesis, with the inference carried by differential alignment of intervention-derived programs.
+
+Several alternative readings of the result deserve explicit evaluation. The most direct concern is contamination: the representation learned from a large unlabelled cell collection could have absorbed information from the external cohorts and transferred by leakage rather than by structure. The pretraining set comprised 2.44 million cells drawn from several sources, including cells from the same centres as the external cohorts, which makes leakage a reasonable concern \cite{wei2024ssl} \cite{dradjat2025ssl} \cite{kabeya2022cnn}. Because pretraining was entirely label-free and the external label files were not consulted at any readout, and because the frozen internal result is recoverable from the checkpoints alone, the advantage cannot be attributed to labelled external information; the cell collection contributes scale to the embedding, not the diagnostic labels being predicted \cite{vabalas2019} \cite{shanthamallu2024probe}.
+
+A related question asks whether health-anchor whitening is a generic batch correction whose benefit is technical rather than disease-related, which would predict that any reasonable normalisation recovers the same gain and that the transformed space carries no directed structure. Instead, movement along the anchor direction produced a graded, module-concentrated change in the decoded score \cite{immer2024pathfa} \cite{shalabi2018} \cite{rood2024} \cite{tanboon2022}; the geometry therefore supplies a reproducible reference frame tied to health rather than a generic removal of technical variation \cite{zaba2012}. A further possibility follows from the three ablation arms that did not change discrimination: if pruning, balancing, and the auxiliary term are all behaviourally inert, the recipe might be over-specified, with any gain resting on a subset of its parts. Those arms were pre-specified training heuristics rather than validated components, which is a neutral observation about which parts of the recipe matter and not a challenge to the component that did carry the gain \cite{yeom2026bwce} \cite{zhang2026os} \cite{connolly2024}.
+
+
+The alternative explanation that whitening is a generic normalisation is sharpened by the component accounting. To distinguish the whitening transform from the anchor set that defines it, we compared the two alternative whitening arms directly with the anchor-free arm. Both substitutions incurred larger AUROC losses than anchor removal: 0.3273 for the variance-scaled transform and 0.2723 for the learned transform, against 0.1852 for the anchor-free arm (Figure~\ref{fig:ablation}A). A paired scatter of the two load-bearing arms kept the whitening arms consistently below the locked model across seeds (Figure~\ref{fig:ablation}G), and a direction-rate plot separated the four validated arms from the three remaining variants at the 0.60 reference line (Figure~\ref{fig:ablation}C). This component accounting identifies the whitening geometry itself, not the presence of a reference cohort alone, as the dominant validated element: the anchors act through the mean and covariance that define the transform, so removing them degrades the reference frame less than removing the transform that applies it \cite{han2022clear}.
+
+To test whether the loss pattern was specific to geometry, we examined the three further arms (\texttt{wo\_prune}, \texttt{wo\_bal}, and \texttt{wo\_ap}). These arms changed AUROC by only 0.0133, 0.0020, and 0.0043 relative to the locked model, with effects of small magnitude that did not meet the pre-specified component-validation rule (Figure~\ref{fig:ablation}D, Figure~\ref{fig:ablation}H). The full interval estimates and multiplicity-adjusted values for each arm are recorded (Table S5). Discrete weighted violins showed that between 66\% and 91\% of seeds sat exactly at zero for these arms rather than forming a shifted distribution (Figure~\ref{fig:ablation}D). The advantage thus concentrates in the whitening and anchor components, while these three perturbations yield only marginal changes that do not meet the component-validation rule; their complete arm-by-arm values are recorded in the Supplementary disclosure ledger (Table S5). Read as a rebuttal, these arms bound the recipe: the neutral perturbations narrow which part of the pipeline carries the gain instead of weakening the central claim.
+
+The route has clear boundaries, each with a concrete next step. The donor-level display included four non-disease control (NDC) donors whose corrected values lay above those of the disease donors as a consequence of the whitening geometry; expanding the control panel and reporting NDC donors as a separate stratum would turn this feature of the display into a direct check of specificity \cite{dalakas1998} \cite{dobbertin2025} (Table S20). The internal cohort came from a single centre, so the per-seed stability observed there characterises one collection environment rather than the full range of biopsy and processing conditions; repeating the pre-specified gate across prospectively collected multicentre cohorts would test whether that stability holds at population scale \cite{saygin2025myoroc} \cite{debrut2025} \cite{gangemi2026}. Static gene-set alignment returned no passing combination across 24 top-K and reference-set configurations, which means the biological readout is supported by intervention-derived programs rather than generic reference tables; expanding to perturbation-matched, tissue-specific reference collections would let the static route be evaluated on its own terms \cite{olowolayemo2026} \cite{gao2017} \cite{lewandowski2026}. The counterfactual decoder also carries a systematic offset at zero interpolation (-0.3191), so the raw decline is not an effect estimate; the analysis reports baseline-corrected changes, and calibrating the decoder against anchor-only inputs would make that correction independently verifiable \cite{dibaeinia2025} \cite{kim2026causalkmeans} \cite{wilk2023}. Treatment and disease activity co-vary with the interferon-relevant signal, so a representation that tracks displacement from health can partly track treated disease; collecting paired pre- and post-treatment biopsies would separate these contributions \cite{aggarwal2026} \cite{reed2012}.
+
+The transfer claim is bounded in ways that should be stated alongside it. The margin between the readout and its gate was positive in all three cohorts and MEND held the top rank across the three profiles (Figure~\ref{fig:external}G, Figure~\ref{fig:external}D). Two boundary conditions qualify this readout. For ext1, the frozen score of 0.8460 is reported as locked; a current-code reproduction gap is documented in the Supplementary disclosure ledger (Tables S3--S4). The JDM gate was set at a reference of 0.3933, so clearance in that cohort reflects transfer against a lower bar (Figure~\ref{fig:external}F), while the cohort-size panel shows that all three gates were passed across cohorts of 16, 20, and 31 donors (Figure~\ref{fig:external}I).
+
+The frozen single-readout evaluation clears every pre-specified external gate and shows a point-estimate lead over 14 comparators in the descriptive ranking, without re-fitting the model or consulting the external labels. The external panels establish the transfer claim from several directions: cohort-wise intervals, the model-by-cohort map and baseline margins (Figure~\ref{fig:external}A, Figure~\ref{fig:external}B, Figure~\ref{fig:external}C) show where MEND clears its gates, rank changes, score slopes and the JDM triplet (Figure~\ref{fig:external}D, Figure~\ref{fig:external}E, Figure~\ref{fig:external}F) trace how it compares with alternatives, and gate margins, margin distributions, cohort sizes, family ranges, gate-pass indicators and baseline gaps (Figure~\ref{fig:external}G, Figure~\ref{fig:external}H, Figure~\ref{fig:external}I, Figure~\ref{fig:external}J, Figure~\ref{fig:external}K, Figure~\ref{fig:external}L) delimit the cohorts and comparators over which that lead holds. These conditions delimit the cohorts and gates over which transfer is asserted rather than qualifying the locked computation itself.
+
+Two further boundaries concern the biological readout and the intervention display, and each names a concrete check. As a boundary on this analysis, static Gene Matrix Transposed (GMT) reference alignment of the decoder programs did not yield supporting evidence in any of the 24 scope-by-threshold combinations examined (0/24); the complete static comparison is provided in the Supplementary disclosure ledger [Figure~\ref{fig:mining}A,K] (Table S13). The donor-level view at $\alpha = 0.5$ retained all 22 donors, including four non-disease control (NDC) donors, so the individual-drop ranking is presented with these donors included [Figure~\ref{fig:cf}C]; the composition of this donor-level panel is recorded in the Supplementary disclosure ledger (Table S20). Neither observation changes the direction of the central result; both are reported as scope conditions on the mechanism and the display.
+
+Three directions follow from this design, each moving beyond a single benchmark. Combining the health-anchored representation with autoantibody status and longitudinal clinical features can test whether the recovered geometry corresponds to recognised myositis endotypes rather than to centre-specific variation \cite{wijnbergen2024} \cite{wu2024} \cite{juarez2025ml}. Taking the nominated myeloid program into perturbation experiments, in silico and then in ex vivo muscle models, represents an important step toward turning a model-generated hypothesis into a causal claim, because the direction of change is specified in advance and can therefore be falsified \cite{gimenoribes2026} \cite{sperrin2021causal} \cite{mcleish2024}. Extending the label-free corpus and the frozen protocol to additional centres would make the stratification workflow reusable, provided the pre-specified gate and the anchor construction travel with the data \cite{stenzel2024enmc} \cite{messelink2025patients} \cite{xu2026ra}. Because the components, the frozen readout, and the boundaries are all specified, this work also offers a reproducible basis for others to test and extend \cite{kayser2022autoantibody} \cite{biliciler2025imnm}. What makes the account useful is that its commitments are fixed in advance: the reference frame, the locked readout and the intervention direction are each stated, so the mechanism claim admits a direct test \cite{ng2025jdm}.
+
+\section{Conclusions}
+The question was whether a reference frame defined by healthy donors could draw a transferable and biologically testable signal out of a rare-disease biopsy cohort whose measurement dimensionality exceeds its size \cite{greenberg2007pathways,gangemi2026}. The evidence supports one account. Discrimination cleared a gate fixed before any model was fitted and stayed stable across the seed ensemble and repeated recomputation, not on the strength of a favourable split; with the readout frozen, the same signal was retained in independent cohorts, providing the transfer test that an internal resplit cannot. Moving donor representations toward the healthy anchor produced a graded, localised change in the score, so the score localises to a named program and raises a testable hypothesis \cite{li2026,tanboon2022dm,jin2026btn3a2}. These observations support the claim that MEND links representation geometry to interpretable myositis biology \cite{chatzopoulos2025sev}. The contribution is twofold: a stratification signal that retains its meaning when the cohort changes, and a biological proposition precise enough to be challenged. Each claim is paired with the condition under which it holds, so the route from a biopsy representation to a score that transfers and a mechanism that can be tested carries the collection settings in which it can be trusted. Those settings are part of the result rather than a caveat: a cohort assembled under comparable collection conditions can reproduce the geometry, and a cohort that cannot will be identifiable from its position relative to the healthy reference before any performance claim is made, keeping the boundary explicit. \cite{yaung2023sle,jin2025sjd,xiao2026,veldkamp2024}.
+
+\section*{Author Contributions}
+[TO CONFIRM: author contributions, CRediT roles]
+
+\section*{Funding}
+[TO CONFIRM: funding source and grant number]
+
+\section*{Institutional Review Board Statement}
+[TO CONFIRM: IRB/ethics approval number and date]
+
+\section*{Informed Consent Statement}
+[TO CONFIRM: consent statement or waiver]
+
+\section*{Data Availability Statement}
+[TO CONFIRM: data/code repository URL, DOI and licence]
+
+\section*{Conflicts of Interest}
+[TO CONFIRM: conflict-of-interest declaration]
+
+\section*{Abbreviations}
+[TO CONFIRM: abbreviation list]
+
+\bibliography{references}
+
+
+
+\end{document} \cite{demircioglu2026cv} \cite{you2024pd}

@@ -1,0 +1,90 @@
+{
+ "stage": "POLICY — strict independent ZERO-SHOT external cohort requirement",
+ "registered_at": "2026-11-10T05:12:33+08:00",
+ "trigger": "Professor directive 05:12: the POOL_READY four-source table is REJECTED / not to be used; requirement is a COMPLETELY INDEPENDENT external dataset, zero-shot.",
+ "four_source_plan_status": "CANCELLED",
+ "four_source_plan_note": "audit/ext2_scout3/POOL_READY.md is RETAINED ON DISK as a historical record (numbers are never deleted) but is NOT the candidate path any more. No email, no request, no download, no pooled-binary narrative will be pursued.",
+
+ "plain_language_definition": "A cohort the model has NEVER seen in any form: no cells in pretraining, no features used for any diagnosis / transform fitting / proxy construction / arm selection, no labels opened before the single final readout. Freeze the model first, then score once, then open Y once. One shot, no tuning afterwards.",
+
+ "terminology_clarification_professor_05_14": {
+  "question": "Are ext1 gate 0.683 / ext2 gate 0.566 / JDM gate 0.3933 zero-shot?",
+  "answer": "Those three numbers are GATES (pass thresholds), NOT datasets and NOT model scores. They were DERIVED FROM those very cohorts as classical-baseline AUROCs (code/jdm_readout.py:110 gate=max(LogReg,RF); v10_perf_gate.py:152 'weak gate (RF below chance)' for JDM 0.3933). The frozen MODEL scores are ext1 0.8460 / ext2 0.6875 / JDM 0.8400. So the gates themselves are proof that these cohorts were already evaluated before the current recipe existed.",
+  "narrow_definition": "Under the project's ORIGINAL protocol (labels never in training, single contact, no label-driven tuning) ext1/ext2/JDM were legitimately called external held-out / label-zero-shot. protocol_lock.json red_lines: 'no external-label tuning/selection/early-stopping', 'external set touched by any decision -> degrades to dev'.",
+  "strict_definition": "Under the professor's 05:12 requirement of a COMPLETELY INDEPENDENT zero-shot cohort, they are NOT eligible: cell-level features entered SSL pretraining, their X built the selection proxy, gates were computed from them, and V26 consumed the labels. See violation_evidence.",
+  "additional_constraint": "For a NEW cohort the gate MUST be pre-registered before data acquisition; it must NOT be recomputed as that cohort's own RF/LogReg baseline (the historical practice), because deriving a threshold from the evaluation cohort is itself a form of prior contact."
+ },
+
+ "eligibility_criteria_ALL_required": [
+  "C1 PRETRAIN_ZERO: zero cells / donor-level features from this cohort appear in ANY self-supervised or supervised pretraining corpus, including ssl_union_v9.npz and any derived cache",
+  "C2 FEATURE_ZERO: the cohort's X has NEVER been indexed by any development script for diagnosis, whitening/covariance fitting, nuisance-direction construction, domain-shift measurement, score freezing, or any other purpose BEFORE the pre-registered readout",
+  "C3 SELECTION_ZERO: the cohort (labelled OR unlabelled) has NEVER been used to select arms, tune hyper-parameters, set thresholds, choose feature versions, drop seeds, or build a proxy that decided which innovation was adopted",
+  "C4 LABEL_ONCE: donor-level Y is opened exactly ONCE, in the pre-registered readout only, with full disclosure of wins AND losses",
+  "C5 PREREG_FIRST: cohort accession, gate value, primary metric, QC exclusions and the frozen recipe sha256 are written to disk BEFORE any of its X or Y is loaded; file mtime must precede evaluation",
+  "C6 FROZEN_MODEL: scoring uses the unchanged frozen recipe (L1_unified, sha256 42e54444c9e3595e0411997a27b0ee39800231bf2a179e1e7ece6fd07708ff55). No refit, no recalibration, no per-cohort normalisation fitted on the new cohort's own statistics beyond the frozen healthy-atlas transform"
+ ],
+
+ "current_cohorts_verdict": {
+  "internal_22_donors": "TRAINING SET — not an external cohort",
+  "atlas_74_healthy": "PUBLIC LABEL-FREE REFERENCE — used for whitening/anchors; explicitly NOT an evaluation cohort; must be disclosed as such",
+  "ext1": "NOT ZERO-SHOT ELIGIBLE — three independent violations",
+  "ext2": "NOT ZERO-SHOT ELIGIBLE — three independent violations",
+  "JDM": "NOT ZERO-SHOT ELIGIBLE — three independent violations"
+ },
+
+ "violation_evidence": {
+  "V1_ssl_pretraining": {
+   "artifact": "data/processed/ssl_union_v9.npz",
+   "total_cells": 2441499,
+   "corpus_counts": {"ext1": 269068, "ext2": 148057, "jdm": 105827, "health": 1821725, "internal": 96822},
+   "consequence": "All three cohorts contributed CELL-LEVEL FEATURES to self-supervised pretraining from V9 onward. Strict zero-shot was already broken at the representation level, independently of any label contact."
+  },
+  "V2_feature_used_for_selection": {
+   "artifact": "code/v32_real_domain_proxy.py:55-72 (real_domain_basis)",
+   "detail": "The X of dataset_external.npz, dataset_external2.npz and dataset_jdm_v4.npz was vstacked, covariance-decomposed into 5 principal directions and used to construct the real-domain nuisance proxy that DECIDED the winner (V33/V35/V38 all confirmed L1_unified on that proxy).",
+   "consequence": "Unlabelled features of all three cohorts indirectly participated in model/arm selection. This alone downgrades them to dev under H7/H39, even with labels untouched."
+  },
+  "V3_label_consumed": {
+   "artifact": "results/metrics/v26_single_contact_readout.json",
+   "detail": "single_contact=True, labels_read_once=True, hard_win_condition=False, AUROC ext1 0.222222 / ext2 0.5625 / JDM 0.52; contact ledger ext1 12 / ext2 12 / JDM 8",
+   "consequence": "The one permitted label contact is spent."
+  },
+  "V4_other_feature_indexing": {
+   "artifacts": ["code/v27_domain_shift_diagnosis.py (label-free domain-shift measurement)", "code/v39_full_run.py (label-free score freezing)", "code/v25_freeze_external_scores.py", "code/v25b_freeze_eval_subsets.py"],
+   "consequence": "Additional label-free indexing events, all logged; none of them restore eligibility."
+  }
+ },
+
+ "on_disk_inventory_2026_11_10_05_12": {
+  "data_files_scanned": 40,
+  "finding": "NO strictly zero-shot independent external cohort exists on disk. Every patient-level external file on disk IS (or is a build/backup/SSL-cache derivative of) ext1, ext2 or JDM. Remaining files are public healthy atlases, marker priors, SSL caches and metadata dictionaries — none is an independent labelled patient cohort.",
+  "implication": "A genuinely new cohort must come from OUTSIDE this project's current data directory. It cannot be manufactured by re-splitting, resampling, or re-labelling existing files."
+ },
+
+ "required_to_proceed": [
+  "A NEW cohort with donor-level X in the same 160 ordered program columns and a donor-level binary Y, whose accession has NEVER appeared in this project's code, logs, metrics, SSL corpus or handoff before the pre-registration file is written",
+  "A zero-contact gate check (code/v41_zeroshot_gate.py) returning ELIGIBLE=True for that accession BEFORE any X is loaded",
+  "n >= 30 preferred (95% CI half-width ~0.15); n < 30 must be disclosed as a limitation, never hidden",
+  "Gate and primary metric pre-registered BEFORE data acquisition, NEVER chosen after seeing results"
+ ],
+
+ "absolute_prohibitions": [
+  "no re-splitting / resampling / bootstrapping of ext1, ext2 or JDM to fabricate a 'new' cohort",
+  "no re-evaluation of any cohort whose cells are in ssl_union_v9.npz",
+  "no label-free use of a candidate cohort's X for diagnosis, proxy construction or tuning before the readout",
+  "no flipping a reversed AUROC into a win",
+  "no relabeling of V26 / V30 / V37 / V21 / V22 FAIL records",
+  "no charts, figures or paper PDF (professor directive)"
+ ],
+
+ "unchanged": {
+  "frozen_recipe_sha256": "42e54444c9e3595e0411997a27b0ee39800231bf2a179e1e7ece6fd07708ff55",
+  "gates_reference_only": {"ext1": 0.683, "ext2": 0.566, "JDM": 0.3933},
+  "primary_metric": "AUROC (AUPRC supplementary only)",
+  "banned_value": "0.7172 - cite 0.6616",
+  "model_layer": "CLOSED (V40); this policy does NOT reopen model development",
+  "external_label_policy": "single contact, fully disclosed, never used for tuning"
+ },
+ "no_labels_read_in_this_policy": true,
+ "status": "ACTIVE POLICY — awaiting a genuinely new cohort; NOT a request for a decision"
+}

@@ -1,0 +1,21 @@
+{
+ "provenance": "v60 full_locked parent arm reproduced (frozen recipe, internal only)",
+ "recipe_cfg": {
+  "feat": "empwhite",
+  "anchors": 74,
+  "bal": true,
+  "lam": 0.3,
+  "apsel": true,
+  "gdro": false,
+  "prune": true
+ },
+ "seed_scheme": "950000+bi*100+7k, 6 batches x 24",
+ "auc_seed_mean": 0.8564814814814815,
+ "auc_seed_ci95": [
+  0.5656249999999999,
+  0.9583333333333334
+ ],
+ "auc_of_seed_mean_oof": 0.9305555555555555,
+ "verify_max_abs_diff_vs_v60_ckpt": 0.0,
+ "reproduced": true
+}

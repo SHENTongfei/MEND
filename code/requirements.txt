@@ -1,0 +1,15 @@
+# MEND runtime dependencies
+# Install with:  pip install -r requirements.txt
+# Python 3.10+ recommended. GPU optional (CPU works, slower).
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+scikit-learn>=1.3
+statsmodels>=0.14
+matplotlib>=3.7
+torch>=2.0
+scanpy>=1.9
+anndata>=0.9
+h5py>=3.8
+tqdm>=4.65
+requests>=2.31

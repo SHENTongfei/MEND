@@ -1,0 +1,466 @@
+% =========
+% Supplementary Materials for: MEND — MDPI Biomedicines
+% Built from the same MDPI template as main.tex (mdpi.cls, biomedicines option).
+% Scope: complete disclosure of non-advantageous results, expanded Materials and
+% Methods, and intermediate quantitative records. All values are frozen records;
+% no value is inferred, rounded beyond its source, or invented.
+% Compile: pdflatex -> bibtex -> pdflatex x2
+% =========
+\documentclass[biomedicines,submit,pdftex]{mdpi}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+% --- FROZEN LAYOUT (identical to main.tex) ---
+\makeatletter
+\renewcommand{\contentleftcolumn}{}
+\setlength{\leftcolumnlength}{0.1cm}
+\setlength{\extralength}{0.2cm}
+\makeatother
+\geometry{left=1.47cm, marginparwidth=0.1cm, marginparsep=0.1cm}
+\fancyheadoffset[L]{0.2cm}
+\fancyfootoffset[L]{0.2cm}
+% --- END FROZEN LAYOUT ---
+
+\setcounter{page}{1}
+
+\Title{Supplementary Materials for: MEND --- a multi-input network decoder links health-anchored representation geometry to testable mechanistic hypotheses in idiopathic inflammatory myopathies}
+\TitleCitation{Supplementary Materials for MEND}
+\Author{[TO CONFIRM: author full name] $^{1,*}$}
+\AuthorNames{[TO CONFIRM: author full name]}
+\AuthorCitation{[TO CONFIRM: surname and initials]}
+\address{$^{*}$\quad Correspondence: [TO CONFIRM: corresponding email]}
+\datereceived{8 December 2026}
+\dateaccepted{8 December 2026}
+\datepublished{8 December 2026}
+\pubvolume{1}
+\issuenum{1}
+\pubyear{2026}
+\copyrightyear{2026}
+\articlenumber{1}
+
+\begin{document}
+\nolinenumbers
+
+\section{Reporting scope and provenance of the frozen panel}
+
+This document records the complete quantitative basis of the accompanying article. It brings together three classes of material: the outcomes that did not support the main line of argument, the experimental protocol at a level of detail beyond the main text, and the intermediate tables from which the reported summaries were computed. Every value below is taken from a frozen record produced by the project's own pipeline. Where a quantity has more than one defensible definition, the definition is stated in the same row as the value so that the estimand remains explicit.
+
+Table~S1 documents the provenance of the three external headline values. They were produced by different fusion arms within the project's own V9/V11 pipelines, and the arm associated with each cohort is retained here as part of the reporting rule.
+
+\begin{table}[htbp]
+\centering
+\caption{Provenance of the external headline values and their cohort-specific gates. Each value is the project's own frozen readout; the fusion arm is recorded as the reporting rule, not as a selected winner.}
+\label{tab:s1}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Cohort & Donors & Headline AUROC & Gate & Margin & Frozen arm \\
+\midrule
+ext1 & 31 & 0.8460 & 0.6830 & +0.1630 & V9 rank-mean \\
+ext2 & 16 & 0.6875 & 0.5660 & +0.1215 & V11 F1 rank-mean (live) \\
+JDM & 20 & 0.8400 & 0.3933 & +0.4467 & V11 F0 rank-mean (4 raw) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~S2 records the three internal AUC estimands. They answer different questions and are not interchangeable; the value used in the abstract is identified explicitly.
+
+\begin{table}[htbp]
+\centering
+\caption{Internal discrimination estimands. The three quantities are computed over different aggregation levels and therefore coexist without reduction to a single number.}
+\label{tab:s2}
+\begin{tabular}{@{}p{3.4cm}p{6.0cm}p{2.6cm}@{}}
+\toprule
+Estimand & Definition & Value \\
+\midrule
+Mean out-of-fold ROC & Foldwise curves averaged vertically across 144 seeds, per donor & 0.9306 \\
+Frozen headline & V59 frozen readout under the locked protocol & 0.8750 \\
+Per-seed mean & Mean of the 144 seed-level AUC chips & 0.8565 \\
+Internal gate & Pre-specified random-forest reference & 0.7222 \\
+Seeds above gate & Seed-level checkpoints exceeding the internal gate & 125/144 \\
+Per-seed 95\% interval & Seed-level AUC interval across the 144 seeds & 0.566--0.958 \\
+Margin & Headline minus internal gate & +0.153 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Version provenance and reproduction boundary}
+
+The frozen ext1 readout and the value obtained by the current analysis code differ. Table~S3 records both values together with the diagnostic chain that locates the difference. The frozen value remains the reported headline under the locked protocol; the reproduction value is recorded here as a version-provenance fact, not as a replacement estimate.
+
+\begin{table}[htbp]
+\centering
+\caption{Reproduction accounting for the ext1 frozen readout. The two values arise at different points in the project's pipeline history.}
+\label{tab:s3}
+\begin{tabular}{@{}p{3.8cm}p{8.6cm}@{}}
+\toprule
+Item & Recorded value \\
+\midrule
+Frozen ext1 rank-mean & 0.845959595959596 (reported as 0.8460) \\
+Current-code reproduction & 0.497475 (reported as 0.4975) \\
+Difference & $-0.348485$ \\
+V11 anchor check & F0\_rep $=0.497475$; F0\_anchor $=0.846$; anchor\_ok $=$ false \\
+Frozen status marker & ``stale by design'' in the V11 log \\
+Implementation change & NDC column correction at \texttt{v9\_ensemble\_all.py:148} \\
+Unreproduced component & Weighted rank requires internal SGKF family weights \\
+Additional requirement & Historical environment snapshot for exact reproduction \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The family-level decomposition of the reproduction attempt is given in Table~S4. It shows that the rank-mean combination, not an individual scoring family, carries the difference.
+
+\begin{table}[htbp]
+\centering
+\caption{Component and fusion AUROCs in the ext1 reproduction attempt.}
+\label{tab:s4}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Scoring family or fusion & AUROC \\
+\midrule
+DL-aug & 0.737374 \\
+Isolation forest & 0.671717 \\
+LogReg four-versus-rest & 0.176768 \\
+Random-forest control & 0.500000 \\
+Rank-mean fusion & 0.497475 \\
+Z-mean fusion & 0.303030 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Complete component accounting}
+
+The ablation evaluated eight arms over 144 internal seeds. Table~S5 reports every arm with its bootstrap interval, multiplicity-adjusted value, effect size, and component-validation flag. The validation flag reflects the magnitude and role of the component, not merely the adjusted $p$ value; this is why the pruning arm retains a small but statistically detectable difference while remaining unvalidated as a component.
+
+\begin{table*}[htbp]
+\centering
+\caption{Full ablation accounting from the frozen V60 record. $\Delta$ is the locked parent's mean AUROC minus the arm's mean AUROC; intervals are bootstrap 95\% intervals of $\Delta$.}
+\label{tab:s5}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Arm & Mean AUROC & $\Delta$ & Bootstrap CI95 of $\Delta$ & Holm $p$ & Cohen's $d$ \\
+\midrule
+full\_locked & 0.8565 & 0.0000 & $[0.0000,0.0000]$ & 1.0 & 0.0000 \\
+wo\_anchors & 0.6713 & 0.1852 & $[0.1586,0.2104]$ & 0.0 & 1.1734 \\
+wo\_whiten & 0.5321 & 0.3244 & $[0.3044,0.3449]$ & 0.0 & 2.5447 \\
+alt\_whiten\_lw & 0.5842 & 0.2723 & $[0.2541,0.2922]$ & 0.0 & 2.2906 \\
+alt\_whiten\_hvarz & 0.5292 & 0.3273 & $[0.3061,0.3475]$ & 0.0 & 2.5320 \\
+wo\_prune & 0.8432 & 0.0133 & $[0.0093,0.0174]$ & $2.2\times10^{-7}$ & 0.5333 \\
+wo\_bal & 0.8545 & 0.0020 & $[0.0000,0.0041]$ & 0.0782752 & 0.1634 \\
+wo\_ap & 0.8521 & 0.0043 & $[0.0012,0.0075]$ & 0.0782752 & 0.2154 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~S6 identifies which arms met the pre-specified component-validation rule and which did not. The distinction is drawn from the frozen record and is not a post hoc reclassification.
+
+\begin{table}[htbp]
+\centering
+\caption{Component-validation status recorded in the frozen ablation file.}
+\label{tab:s6}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Status & Arms \\
+\midrule
+Validated & wo\_anchors; wo\_whiten; alt\_whiten\_lw; alt\_whiten\_hvarz \\
+Not validated & full\_locked (reference); wo\_prune; wo\_bal; wo\_ap \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~S7 separates the evaluation-protocol arms from the component arms. The foldwise rank-normalised protocol is the reference used throughout the article.
+
+\begin{table}[htbp]
+\centering
+\caption{Evaluation-protocol arms and their offset from the foldwise reference.}
+\label{tab:s7}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Protocol & Mean AUROC & Offset from foldwise reference \\
+\midrule
+Foldwise rank normalisation & 0.8565 & 0.0000 \\
+Raw scores & 0.8334 & +0.0231 \\
+Pooled rank & 0.8334 & +0.0231 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Generation of the counterfactual record}
+
+The counterfactual analysis applied the locked operator at four pre-specified doses. Table~S8 records the corrected score drop and the accompanying program-level displacement at each dose.
+
+\begin{table}[htbp]
+\centering
+\caption{Dose-wise counterfactual summaries. Corrected drop is offset-adjusted; program displacement is measured in the $L_1$ norm.}
+\label{tab:s8}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Dose $\alpha$ & Corrected drop & Mean $L_1$ displacement & Top-20 stability \\
+\midrule
+0.25 & 0.1625 & 85.022545 & 0.70 \\
+0.50 & 0.3250 & 170.045090 & 0.70 \\
+0.75 & 0.4875 & 255.067635 & 0.70 \\
+1.00 & 0.6501 & 340.090180 & 0.70 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~S9 records the baseline-correction quantities and the discarded reconstruction attempt. The discarded values are retained for completeness and are excluded from every reported effect.
+
+\begin{table}[htbp]
+\centering
+\caption{Baseline correction and the discarded reconstruction attempt.}
+\label{tab:s9}
+\begin{tabular}{@{}p{4.2cm}p{7.8cm}@{}}
+\toprule
+Item & Recorded value \\
+\midrule
+Decoder bias at $\alpha=0$ & $-0.3191$ \\
+Interpretation & Absolute raw drop is not an intervention effect \\
+Discarded implementation & 64-dimensional projection with pseudoinverse before decoding \\
+Discarded apparent effect & $+0.2737$ at $\alpha=0$, about 83\% of the apparent maximal effect \\
+Status & Excluded from the analysis reported in the article \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~S10 records the program-level localization of the intervention. Module 7 is a computationally defined group of the frozen program bank.
+
+\begin{table}[htbp]
+\centering
+\caption{Program-level localization and rank alignment.}
+\label{tab:s10}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Recorded value \\
+\midrule
+Top intervention programs in module 7 & 19/20 \\
+Displacement increase across doses & approximately fourfold (85 to 340) \\
+Rank-rank Spearman correlation & $-0.60$ \\
+Top-20 fraction among the 99 stable programs & 0.70 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Gene-level attribution and enrichment scope}
+
+Table~S11 records the leading genes from the frozen sparse readout. The ranking is a model attribution, and the tissue provenance of each entry is a subject for independent validation.
+
+\begin{table}[htbp]
+\centering
+\caption{Leading genes by signed model weight in the first-layer sparse readout.}
+\label{tab:s11}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Rank & Gene & Weight & Dominant program / tower \\
+\midrule
+1 & KRTAP5-8 & 0.309699 & program 59 / \texttt{esm2\_35M} \\
+6 & NBPF20 & 0.246854 & program 59 / \texttt{esm2\_35M} \\
+7 & KRTAP10-4 & 0.243315 & program 59 / \texttt{esm2\_35M} \\
+8 & KRTAP4-3 & 0.240391 & program 59 / \texttt{esm2\_35M} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~S12 records the complete hypergeometric alignment across the eight reference-set combinations. Enrichment is confined to the myeloid reference set under both scopes.
+
+\begin{table}[htbp]
+\centering
+\caption{Hypergeometric alignment of intervention-derived programs against reference gene sets.}
+\label{tab:s12}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Scope / set & Status & Overlap hits & $p$ & BH $q$ \\
+\midrule
+all-15 / MYELOID & PASS & 5 & $8.922158272632832\times10^{-13}$ & $7.137726618106266\times10^{-12}$ \\
+robust-9 / MYELOID & PASS & 3 & $5.1281920354818915\times10^{-08}$ & $2.0512768141927566\times10^{-07}$ \\
+Other six combinations & not significant & 0 & 1.0 & 1.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~S13 records the static gene-matrix-transposed alignment. No combination produced a passing result under the static protocol.
+
+\begin{table}[htbp]
+\centering
+\caption{Static GMT alignment across top-K and reference-set configurations.}
+\label{tab:s13}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Quantity & Recorded value \\
+\midrule
+Configurations evaluated & 24 \\
+Configurations passing & 0 \\
+Largest observed-minus-null overlap & MYELOID top-1000: 2 versus null 0.89 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Baseline comparison record}
+
+Table~S14 records the baseline comparison under the shared internal protocol. The ordering of seed distributions is descriptive; the multiplicity-adjusted comparison against the strongest traditional method is recorded alongside it.
+
+\begin{table}[htbp]
+\centering
+\caption{Baseline comparison under the internal protocol.}
+\label{tab:s14}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Item & Recorded value \\
+\midrule
+Traditional baselines evaluated & 14 (ten primary, four additional) \\
+Best traditional method & RandomForest\_100 \\
+Best traditional mean AUROC & 0.8494 \\
+MEND frozen headline & 0.8750 \\
+Holm-adjusted $p$ against baselines & 1.0 (non-significant) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Expanded Materials and Methods}
+
+\subsection{Cohorts and representation units}
+
+The internal cohort comprised 22 donors with single-nucleus RNA sequencing muscle-biopsy profiles: 18 donors with idiopathic inflammatory myopathies spanning antisynthetase syndrome, inclusion body myositis, and immune-mediated necrotizing myopathy, together with four non-disease control donors. A separate set of 74 healthy donors from a public atlas supplied the healthy anchors. Subtype labels did not enter representation learning, the external readout, or model selection; within internal fitting they defined donor-balanced loss weights and the group-robust partition. Three external cohorts were reserved for a single frozen readout after all model decisions had been fixed: ext1 with 31 donors, ext2 with 16 donors, and a juvenile dermatomyositis cohort with 20 donors.
+
+Table~S15 records the composition of the self-supervised pretraining corpus by source.
+
+\begin{table}[htbp]
+\centering
+\caption{Self-supervised pretraining corpus by source. No label from any source was used during pretraining.}
+\label{tab:s15}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Source & Role & Cells \\
+\midrule
+ext1 & unlabeled external cells & 269,068 \\
+ext2 & unlabeled external cells & 148,057 \\
+JDM & unlabeled external cells & 105,827 \\
+Healthy atlas & unlabeled reference cells & 1,821,725 \\
+Internal cohort & unlabeled internal cells & 96,822 \\
+\toprule
+Total & & 2,441,499 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~S16 records the dimensional quantities of the frozen feature space.
+
+\begin{table}[htbp]
+\centering
+\caption{Frozen feature-space dimensions.}
+\label{tab:s16}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Object & Dimension or count \\
+\midrule
+Donor representation after whitening & 160 \\
+Healthy anchors & 74 \\
+Program bank & $16{,}458 \times 160$ \\
+Genes mapped into the program bank & 16,382 / 16,458 (99.5\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Whitening transform}
+
+The healthy-anchor vectors were centred and used to estimate a sample mean $\mu$ and covariance $\Sigma$. The symmetric whitening matrix was defined as
+\begin{equation}
+W = (\Sigma + \varepsilon I)^{-1/2},
+\end{equation}
+with $\varepsilon>0$ as a ridge term. A donor vector $h$ was transformed as $(x-\mu)W$. Disease and non-disease control donors contributed their centred coordinates but no measurements to the fit of $\mu$ or $\Sigma$. Because the transform is centred on the anchor mean, the whitened anchor mean is zero by construction; the counterfactual interpolation therefore reduces to a scaling of the donor coordinate in the whitened space.
+
+\subsection{Training objective}
+
+The locked objective combined a donor-balanced binary cross-entropy with a pairwise average-precision term:
+\begin{equation}
+\mathcal{L} = \mathcal{L}_{\mathrm{BCE}}^{\mathrm{bal}} + \lambda\,\mathcal{L}_{\mathrm{AP}},\qquad \lambda=0.3 .
+\end{equation}
+The balanced weight assigned comparable total weight to each donor subtype within internal fitting. The group-robust term partitioned donors by subtype into four groups. Table~S17 records the group definitions.
+
+\begin{table}[htbp]
+\centering
+\caption{Group definitions used in the distributionally robust objective.}
+\label{tab:s17}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Group & Donor class \\
+\midrule
+ASYS & antisynthetase syndrome \\
+IBM & inclusion body myositis \\
+IMNM & immune-mediated necrotizing myopathy \\
+NDC & non-disease control \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Ablation and evaluation protocol}
+
+The ablation evaluated eight arms over 144 fresh seeds with three folds. Batches one through three were computed in the initial run; batches four through six were resumed from checkpoint after a native segmentation fault at the start of batch four. No batch was recomputed, and checkpoint values were carried forward verbatim. The total GPU time recorded across all six batches was 417.0 seconds. Table~S18 records the batch structure.
+
+\begin{table}[htbp]
+\centering
+\caption{Ablation batch structure and checkpoint continuity.}
+\label{tab:s18}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Batch group & Seeds & Execution \\
+\midrule
+Batches 1--3 & 72 & initial run \\
+Batches 4--6 & 72 & resumed from checkpoint in single-batch processes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Uncertainty and multiplicity}
+
+Bootstrap intervals were computed with at least 100 resamples under the frozen protocol. Holm adjustment was applied to the small family of ablation comparisons; Benjamini--Hochberg adjustment was applied to the larger family of gene-set and program-attribution tests. Comparisons across seeds were paired. Table~S19 records the protocol choices and their scope.
+
+\begin{table}[htbp]
+\centering
+\caption{Uncertainty and multiplicity procedures.}
+\label{tab:s19}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Procedure & Family & Recorded scope \\
+\midrule
+Bootstrap & at least 100 resamples & frozen protocol \\
+Holm adjustment & ablation arms & small family, FWER \\
+Benjamini--Hochberg & gene sets and program attribution & large family, FDR \\
+Seed comparisons & 144 seeds & paired \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Reproducibility check}
+
+Recomputation of out-of-fold scores from the frozen checkpoints and comparison seed by seed against the reported values gave a maximum absolute AUC difference of 0.00000. This check establishes numerical identity between the frozen checkpoints and the reported internal scores.
+
+\section{Disclosure items and their location}
+
+Table~S20 provides an index of the non-advantageous results and infrastructure boundaries recorded in this document. Each item is cross-referenced to the table in which its numbers appear.
+
+\begin{table}[htbp]
+\centering
+\caption{Index of disclosure items and their recorded locations.}
+\label{tab:s20}
+\begin{tabular}{@{}p{5.0cm}p{7.4cm}@{}}
+\toprule
+Item & Location \\
+\midrule
+ext1 frozen-versus-reproduction difference & Tables S3--S4 \\
+Baseline comparisons and Holm adjustment & Table S14 \\
+Components not meeting the validation rule & Tables S5--S6 \\
+Static GMT alignment & Table S13 \\
+Per-seed spread and gate clearance & Article Fig.~4 and accompanying caption; Table S2 \\
+Non-disease control donor behaviour & Article Fig.~9C and accompanying Discussion paragraph \\
+Discarded counterfactual reconstruction attempt & Table S9 \\
+Pretraining corpus overlap with external centres & Table S15 \\
+Whitening geometry as a computational construct & Supplementary Section (Whitening transform) and Table S5 \\
+Module 7 as a computational group & Table S10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

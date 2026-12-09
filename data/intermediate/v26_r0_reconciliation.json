@@ -1,0 +1,20 @@
+{
+ "purpose": "R0 formal reproduction of frozen ext1 rank_mean after NDC-column fix",
+ "frozen_headline": 0.845959595959596,
+ "reproduced_rank_mean": 0.497475,
+ "delta_vs_frozen": -0.348485,
+ "family_AUROCs": {
+  "DL-aug": 0.737374,
+  "IF": 0.671717,
+  "LogReg4OVR": 0.176768,
+  "RF-ctl": 0.5
+ },
+ "fusion_AUROCs": {
+  "rank_mean": 0.497475,
+  "z_mean": 0.30303
+ },
+ "weighted_rank": "NOT reproduced (requires internal SGKF family weights); rank_mean is the frozen headline",
+ "v9_panel_overwritten": false,
+ "contact_shared_with_primary": true,
+ "interpretation": "implementation drift (v9_ensemble_all.py:148 NDC column fix) confirmed/refuted by delta"
+}

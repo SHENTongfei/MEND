@@ -1,0 +1,35 @@
+{
+ "stage": "V60 PRE-REGISTRATION - FINAL_LOCKED recipe component x evaluation-protocol ablation",
+ "status": "PRE-REGISTERED",
+ "registered_at": "2026-11-10T21:43:17+08:00",
+ "question_cn": "在 V59 同口径归对对比下，FINAL_LOCKED 冻结配方里哪些组件对内部 OOF AUROC 真有贡献？折内秩归一(P9.5-B)是不是承重件？",
+ "question_en": "Which components of the FINAL_LOCKED recipe carry the internal OOF AUROC, and is fold-wise rank normalisation (P9.5-B) load-bearing?",
+ "scope": "INTERNAL 22 donors ONLY. No external X/Y is opened. NEW_LABEL_CONTACT=0. contact ledger 12/12/8 unchanged. Frozen panel / protocol_lock.json / labels.tsv untouched. FINAL_LOCKED recipe and headline 0.8460/0.6875/0.8400 NOT changed.",
+ "data": "data/processed/dataset_transfer_v4.npz (22 donors, 160-d program signature) + atlas_donors_v4.npz (74 healthy anchors); identical to V52/V53/V59 internal column.",
+ "parent_arm": "full_locked",
+ "parent_config": {"feat": "empwhite", "anchors": 74, "bal": true, "lam": 0.3, "apsel": true, "gdro": false, "prune": true},
+ "training_arms": {
+  "full_locked": {"feat": "empwhite", "anchors": 74, "bal": true, "lam": 0.3, "apsel": true, "gdro": false, "prune": true},
+  "wo_anchors": {"feat": "empwhite", "anchors": 0, "bal": true, "lam": 0.3, "apsel": true, "gdro": false, "prune": true},
+  "wo_whiten": {"feat": "raw", "anchors": 74, "bal": true, "lam": 0.3, "apsel": true, "gdro": false, "prune": true},
+  "wo_prune": {"feat": "empwhite", "anchors": 74, "bal": true, "lam": 0.3, "apsel": true, "gdro": false, "prune": false},
+  "wo_bal": {"feat": "empwhite", "anchors": 74, "bal": false, "lam": 0.3, "apsel": true, "gdro": false, "prune": true},
+  "wo_ap": {"feat": "empwhite", "anchors": 74, "bal": true, "lam": 0.0, "apsel": false, "gdro": false, "prune": true},
+  "alt_whiten_lw": {"feat": "lwwhite", "anchors": 74, "bal": true, "lam": 0.3, "apsel": true, "gdro": false, "prune": true},
+  "alt_whiten_hvarz": {"feat": "hvarz", "anchors": 74, "bal": true, "lam": 0.3, "apsel": true, "gdro": false, "prune": true}
+ },
+ "evaluation_arms": {
+  "foldwise_rank": "P9.5-B: (rankdata(fold_scores)-0.5)/n within EACH fold. This is the V52/V53/V59 口径 and the sanity-check reference.",
+  "raw_scores": "No fold-wise rank normalisation; raw head scores are written straight into the OOF vector.",
+  "pooled_rank": "Rank-normalise the pooled 22 donor scores of a seed (all 3 folds together) instead of fold by fold."
+ },
+ "seeds": "6 batches x 24 FRESH seeds = 144; seed = 950000 + batch*100 + 7*k; disjoint from V19 (800000) and V20 (900000) seed pools.",
+ "folds": "StratifiedKFold(n_splits=3, shuffle=True, random_state=seed); the SAME folds are used for every arm (paired design).",
+ "compute": "ALL heavy compute on CUDA via v17_continuous_queue.train_group (torch, 1200 steps/unit, nt AdaptiveBatcher dynamic expand/shrink min_items=8 start_items=16). CPU only: 96x160 precompute, JSON, 22-donor AUROC, bootstrap on 144 scalars. GPU load judged by 60s TIME WINDOWS (20 samples x 3s, mean/min/max), never by a point reading.",
+ "statistics": "Per-arm paired delta = parent_AUROC - arm_AUROC on the SAME 144 seeds; bootstrap 95% CI (2000 seed-level paired resamples); Wilcoxon signed-rank (alternative=greater, parent better); Holm correction across the whole arm family; direction rate; Cohen's d; win-seed count.",
+ "verdict_rule": "COMPONENT_VALIDATED iff (arm != parent) AND mean_delta > 0 AND direction_rate >= 0.60 AND holm_p < 0.05 AND bootstrap_CI95_lower > 0. Everything else is reported as NO_GAIN / NOT_VALIDATED, including arms that beat the parent.",
+ "interpretation_rule": "Ablation conclusions are drawn from PAIRED DELTAS on this fresh 144-seed pool. Absolute AUROC values here are NOT comparable to the frozen G1 0.8750 (different seed protocol) and must never be quoted as a new headline.",
+ "replication_anchor": "wo_anchors / wo_whiten / wo_prune / wo_bal / wo_ap replicate V19 directions on fresh seeds; alt_whiten_lw / alt_whiten_hvarz and all three evaluation arms are NEW dimensions never ablated before.",
+ "disclosure": "All 8 training arms and all 3 evaluation arms reported, wins and losses. No arm selection, no threshold tuning, no post-hoc seed/cohort picking. Results disclosed in full even when they contradict V19.",
+ "redlines": ["NEW_LABEL_CONTACT=0", "ledger_increment=0", "no_external_X_or_Y_indexed=true", "FINAL_LOCKED_recipe_unchanged=true", "frozen_panel_overwritten=false", "charts_figures_paper_PDF_still_cancelled_table_only"]
+}

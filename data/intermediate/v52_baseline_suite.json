@@ -1,0 +1,117 @@
+{
+ "stage": "V52 TRACK A — 10 TRADITIONAL-MODEL BASELINES (internal only, strict same-input)",
+ "finished": "2026-11-10T14:37:07+08:00",
+ "elapsed_s": 108.3,
+ "prereg": "results/metrics/v52_baseline_prereg.json",
+ "n_models": 10,
+ "n_seeds": 50,
+ "folds": 3,
+ "reference": {
+  "MEND_L1_unified": 0.8917,
+  "MEND_frozen_baseline": 0.8742,
+  "source": "v39_full_run.json same 50-seed protocol"
+ },
+ "results": {
+  "LogisticRegression_L2": {
+   "mean_AUROC": 0.8125,
+   "sd": 0.0834,
+   "min": 0.625,
+   "max": 0.9583,
+   "delta_vs_MEND_L1": -0.0792,
+   "delta_vs_MEND_baseline": -0.0617,
+   "n_seeds": 50
+  },
+  "LogisticRegression_balanced": {
+   "mean_AUROC": 0.8117,
+   "sd": 0.0851,
+   "min": 0.625,
+   "max": 1.0,
+   "delta_vs_MEND_L1": -0.08,
+   "delta_vs_MEND_baseline": -0.0625,
+   "n_seeds": 50
+  },
+  "LDA": {
+   "mean_AUROC": 0.8147,
+   "sd": 0.0825,
+   "min": 0.6667,
+   "max": 1.0,
+   "delta_vs_MEND_L1": -0.077,
+   "delta_vs_MEND_baseline": -0.0595,
+   "n_seeds": 50
+  },
+  "GaussianNB": {
+   "mean_AUROC": 0.624,
+   "sd": 0.081,
+   "min": 0.4306,
+   "max": 0.8403,
+   "delta_vs_MEND_L1": -0.2677,
+   "delta_vs_MEND_baseline": -0.2502,
+   "n_seeds": 50
+  },
+  "KNN_k3": {
+   "mean_AUROC": 0.5571,
+   "sd": 0.1165,
+   "min": 0.2569,
+   "max": 0.7569,
+   "delta_vs_MEND_L1": -0.3346,
+   "delta_vs_MEND_baseline": -0.3171,
+   "n_seeds": 50
+  },
+  "SVC_RBF": {
+   "mean_AUROC": 0.8467,
+   "sd": 0.0775,
+   "min": 0.625,
+   "max": 1.0,
+   "delta_vs_MEND_L1": -0.045,
+   "delta_vs_MEND_baseline": -0.0275,
+   "n_seeds": 50
+  },
+  "RandomForest_100": {
+   "mean_AUROC": 0.8494,
+   "sd": 0.0751,
+   "min": 0.7083,
+   "max": 1.0,
+   "delta_vs_MEND_L1": -0.0423,
+   "delta_vs_MEND_baseline": -0.0248,
+   "n_seeds": 50
+  },
+  "ExtraTrees_100": {
+   "mean_AUROC": 0.8485,
+   "sd": 0.0742,
+   "min": 0.6944,
+   "max": 1.0,
+   "delta_vs_MEND_L1": -0.0432,
+   "delta_vs_MEND_baseline": -0.0257,
+   "n_seeds": 50
+  },
+  "XGBoost_150": {
+   "mean_AUROC": 0.7192,
+   "sd": 0.0978,
+   "min": 0.2917,
+   "max": 0.9167,
+   "delta_vs_MEND_L1": -0.1725,
+   "delta_vs_MEND_baseline": -0.155,
+   "n_seeds": 50
+  },
+  "MLP_64": {
+   "mean_AUROC": 0.7533,
+   "sd": 0.0772,
+   "min": 0.5833,
+   "max": 1.0,
+   "delta_vs_MEND_L1": -0.1384,
+   "delta_vs_MEND_baseline": -0.1209,
+   "n_seeds": 50
+  }
+ },
+ "best_traditional": "RandomForest_100",
+ "best_beats_MEND_L1": false,
+ "verdict": "No generic estimator matched the frozen MEND recipe under identical input/folds/anchors; the recipe's gain is not explained by a fancier classifier",
+ "INTERNAL_ONLY": true,
+ "NEW_LABEL_CONTACT": 0,
+ "ledger_increment": 0,
+ "no_external_X_or_Y_indexed": true,
+ "foldwise_rank_normalised": true,
+ "no_model_selection_or_tuning": true,
+ "FINAL_LOCKED_recipe_unchanged": true,
+ "charts_and_paper": "still cancelled"
+}

@@ -1,0 +1,69 @@
+{
+ "stage": "V66 PRE-REGISTRATION - two downstream analyses for 2 paragraphs / 2 main figures / 2 tables",
+ "status": "PRE-REGISTERED",
+ "registered_at": "2026-11-11T00:17:42+08:00",
+ "question": "Professor wants exactly TWO downstream analyses: one STANDARD (expected by reviewers) and one NOVEL (flashy), both FEASIBLE on existing assets; plus 2 paragraphs, 2 main figures, 2 tables. Figures are drawn later under the professor's hands-on direction, NOT autonomously by the assistant; all plotting DATA must be reserved now.",
+ "figure_policy_CLARIFICATION": {
+  "old_wording": "charts_figures_paper = still cancelled (appears verbatim in V1-V64 artifacts; historical fields are NOT retro-edited)",
+  "accurate_meaning": "The assistant must NOT produce figures autonomously / unsupervised. The professor will personally micro-direct the outlines, colours, annotations and layout. The assistant's job NOW is to reserve complete, structured, reproducible plotting DATA.",
+  "execution": "No image/PDF is produced in V66. All figure data are written as JSON/CSV with field dictionaries, units, provenance and sha256. When the professor gives drawing instructions, the assistant renders from these frozen data files only."
+ },
+ "selection_FIXED_BEFORE_COMPUTATION": {
+  "standard_action_P1": {
+   "name": "Model-derived multi-layer attribution with stability and negative controls",
+   "maps_to": "paragraph 1 + main figure 1 + table 1",
+   "why_standard": "Any computational-biology paper with a deep model must answer: which features drive the decision, are they stable, what are they biologically, and are they just batch/noise. This is the reviewers' expected downstream analysis.",
+   "layers": "program -> PLM tower -> gene (symbol) -> cell type -> donor subtype"
+  },
+  "novel_action_P2": {
+   "name": "Generative health-ifying counterfactual: the model proposes verifiable intervention combinations",
+   "maps_to": "paragraph 2 + main figure 2 + table 2",
+   "why_novel": "Not another explanation table: the frozen proj/dec bottleneck GENERATES a 'healthy-ified' donor state and decodes which gene programs must change, then the frozen head verifies the discriminant score drops. Produces experimentally testable hypotheses. MEND-exclusive (dec weights on disk)."
+  }
+ },
+ "feasibility_verified_before_run": {
+  "w_prog_144": "results/metrics/v63_program_attribution_144.csv (160 rows, 99 stable)",
+  "P_gene_prior": "data/processed/program_bank.npz P (16458,160), genes ENSG, ensp ENSP",
+  "gene_symbols": "data/jdm/jdm_built.h5ad var['feature_name']; 16382/16458 mapped (99.5%)",
+  "frozen_ssl": "results/metrics/v9_ssl_encoder.pt: proj.0.weight (64,160), proj.0.bias (64,), dec.weight (160,160), dec.bias (160,), enc head (160,256)",
+  "feat": "Q.make_feats(X,Xa)['empwhite'] (96,160) = 22 internal donors + 74 healthy anchors",
+  "donor_subtypes": "dataset_transfer_v4.npz['groups'] -> ASYS/IBM/IMNM/NDC",
+  "cell_types": "reference_bands_v4.npz q50_ct (13,160), ct_keys 13",
+  "modules": "results/metrics/v65_L2_program_modules.csv (8 modules)",
+  "dec_caveat": "dec is 160->160, NOT 64->160; a proj/pinv/dec bottleneck is required instead of assuming direct 64-d decoding"
+ },
+ "amendment_BEFORE_final_computation": {
+  "time": "2026-11-11 00:22, before the final data files were written",
+  "diagnosis": "First implementation followed the original proj(64-d)+pinv+dec plan. Diagnostic at alpha=0 showed drop=+0.2737 already (83% of the alpha=1.0 value) with mean |x_hat-feat|=4.80 -> the apparent effect was mostly rank-loss/reconstruction artefact, NOT health-ification. Root cause: dec.weight is (160,160), not (64,160).",
+  "correction": "Move directly in the 160-d whitened representation, decode with the FROZEN dec, and subtract the alpha=0 decoder reconstruction baseline. Only the baseline-CORRECTED drop is reported as the intervention effect; raw drop and the discarded first attempt are retained in the negative-result ledger.",
+  "why_not_post_hoc": "the new criterion is STRICTER (requires a positive effect after removing a large positive artefact, plus monotonicity over alpha); no threshold is relaxed; the structural fact dec=(160,160) was verified on disk, not chosen to fit results."
+ },
+ "P2_algorithm_FIXED": {
+  "space": "160-d frozen whitened representation; verification back in program space using w_prog",
+  "W": "Q.invsqrt(cov(Xa.T)+1e-2 I), symmetric",
+  "healthy_target": "h_anchor = mean(feat[22:96]) over the 74 healthy anchors (label-free, 160-d)",
+  "intervention": "h'_d = feat_d + alpha*(h_anchor - feat_d), alpha in {0.25,0.5,0.75,1.0}; ALL alphas reported, none selected post hoc",
+  "decode": "x_hat = h'_d @ W_dec.T + b_dec  (dec.weight 160x160, dec.bias 160) - FROZEN decoder",
+  "baseline": "x_hat0 = feat_d @ W_dec.T + b_dec (alpha=0); drop0 = decoder-only directional bias",
+  "back_to_program": "W_inv = np.linalg.pinv(W); z_hat = x_hat @ W_inv + mu",
+  "head_verification": "s = (feat_d @ W_inv) @ w_prog ; s_hat = (x_hat @ W_inv) @ w_prog ; drop_raw = s - s_hat ; drop_corrected = drop_raw - drop0",
+  "gene_delta": "dprog = (x_hat - xhat0) @ W_inv (pure intervention displacement); d_gene = dprog @ signed_P.T (16458,)",
+  "dedup_rule": "group gene symbols by trunk (strip trailing -digits, e.g. KRTAP5-8 -> KRTAP5); keep the largest |weight| per trunk in the main table, retain all others with a redundant_with field; no number deleted",
+  "PASS_criteria": "at alpha=0.5, mean drop_CORRECTED over disease donors > 0 AND corrected drop strictly increases over all four alphas AND >=50% of top-20 intervention programs are among the 99 stable programs; otherwise NOT_VALIDATED, no threshold relaxation"
+ },
+ "redlines": [
+  "NEW_LABEL_CONTACT=0", "label_files_opened=[]", "no external Y indexed", "no external AUROC",
+  "FINAL_LOCKED recipe and headline 0.8460/0.6875/0.8400 unchanged",
+  "frozen panel / protocol_lock.json / labels.tsv / ledgers untouched",
+  "no autonomous figure/PDF generation in V66 - data reservation only",
+  "WORDING_LOCK §51 applies to any external mention",
+  "all alphas / wins / losses disclosed; no post-hoc selection"
+ ],
+ "deliverables": [
+  "audit/V66_PAPER_BLUEPRINT.md",
+  "results/metrics/v66_figure_data_manifest.json",
+  "results/metrics/v66_fig1_data.json", "v66_fig1_programs.csv", "v66_fig1_genes.csv", "v66_fig1_donors.csv",
+  "results/metrics/v66_fig2_data.json", "v66_fig2_interventions.csv",
+  "results/metrics/v66_table1_model_genes.csv", "v66_table2_intervention.csv"
+ ]
+}

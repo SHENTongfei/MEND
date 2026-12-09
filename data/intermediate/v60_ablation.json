@@ -1,0 +1,262 @@
+{
+ "stage": "V60 — FINAL_LOCKED component x evaluation-protocol ablation (144 fresh seeds, INTERNAL ONLY)",
+ "finished": "2026-11-10T22:07:09+08:00",
+ "elapsed_s": 0.5,
+ "device": "NVIDIA GeForce RTX 5080 Laptop GPU",
+ "prereg": "results/metrics/v60_ablation_prereg.json",
+ "prereg_mtime_before_evaluation": true,
+ "parent_arm": "full_locked",
+ "n_seeds": 144,
+ "folds": 3,
+ "batches": [
+  {
+   "batch": 1,
+   "seeds": 24,
+   "seconds": 73.9,
+   "mean_auc": {
+    "full_locked": 0.8628,
+    "wo_anchors": 0.7135,
+    "wo_whiten": 0.5556,
+    "wo_prune": 0.849,
+    "wo_bal": 0.8576,
+    "wo_ap": 0.8576,
+    "alt_whiten_lw": 0.6128,
+    "alt_whiten_hvarz": 0.5573
+   }
+  },
+  {
+   "batch": 2,
+   "seeds": 24,
+   "seconds": 68.5,
+   "mean_auc": {
+    "full_locked": 0.8455,
+    "wo_anchors": 0.6597,
+    "wo_whiten": 0.5208,
+    "wo_prune": 0.8264,
+    "wo_bal": 0.8438,
+    "wo_ap": 0.8351,
+    "alt_whiten_lw": 0.5625,
+    "alt_whiten_hvarz": 0.5156
+   }
+  },
+  {
+   "batch": 3,
+   "seeds": 24,
+   "seconds": 69.2,
+   "mean_auc": {
+    "full_locked": 0.875,
+    "wo_anchors": 0.6476,
+    "wo_whiten": 0.5486,
+    "wo_prune": 0.8698,
+    "wo_bal": 0.875,
+    "wo_ap": 0.8715,
+    "alt_whiten_lw": 0.6267,
+    "alt_whiten_hvarz": 0.5451
+   }
+  },
+  {
+   "batch": 4,
+   "seeds": 24,
+   "seconds": 73.2,
+   "mean_auc": {
+    "full_locked": 0.8733,
+    "wo_anchors": 0.6701,
+    "wo_whiten": 0.4809,
+    "wo_prune": 0.8628,
+    "wo_bal": 0.875,
+    "wo_ap": 0.8767,
+    "alt_whiten_lw": 0.5799,
+    "alt_whiten_hvarz": 0.4792
+   }
+  },
+  {
+   "batch": 5,
+   "seeds": 24,
+   "seconds": 73.4,
+   "mean_auc": {
+    "full_locked": 0.8212,
+    "wo_anchors": 0.6701,
+    "wo_whiten": 0.5243,
+    "wo_prune": 0.8125,
+    "wo_bal": 0.8212,
+    "wo_ap": 0.8229,
+    "alt_whiten_lw": 0.5521,
+    "alt_whiten_hvarz": 0.5226
+   }
+  },
+  {
+   "batch": 6,
+   "seeds": 24,
+   "seconds": 58.8,
+   "mean_auc": {
+    "full_locked": 0.8611,
+    "wo_anchors": 0.6667,
+    "wo_whiten": 0.5625,
+    "wo_prune": 0.8385,
+    "wo_bal": 0.8542,
+    "wo_ap": 0.849,
+    "alt_whiten_lw": 0.5712,
+    "alt_whiten_hvarz": 0.5556
+   }
+  }
+ ],
+ "total_gpu_seconds_all_6_batches": 417.0,
+ "elapsed_s_note": "elapsed_s covers only the last short --one-batch process",
+ "run_topology": "batches 1-3 from the first attempt (native segfault at batch 4 start); batches 4-6 resumed from checkpoint as short --one-batch processes with in-process pure-NVML window monitor and per-batch CUDA cache release. NO batch was recomputed; checkpoint values are verbatim.",
+ "arms": {
+  "full_locked": {
+   "mean_AUROC": 0.8565,
+   "sd_AUROC": 0.1129,
+   "parent_minus_arm": 0.0,
+   "direction_rate_parent_better": 0.0,
+   "bootstrap_CI95_of_delta": [
+    0.0,
+    0.0
+   ],
+   "cohens_d": 0.0,
+   "win_seeds_parent": 0,
+   "wilcoxon_p": 1.0,
+   "holm_p": 1.0,
+   "COMPONENT_VALIDATED": false
+  },
+  "wo_anchors": {
+   "mean_AUROC": 0.6713,
+   "sd_AUROC": 0.1434,
+   "parent_minus_arm": 0.1852,
+   "direction_rate_parent_better": 0.847,
+   "bootstrap_CI95_of_delta": [
+    0.1586,
+    0.2104
+   ],
+   "cohens_d": 1.1734,
+   "win_seeds_parent": 122,
+   "wilcoxon_p": 0.0,
+   "holm_p": 0.0,
+   "COMPONENT_VALIDATED": true
+  },
+  "wo_whiten": {
+   "mean_AUROC": 0.5321,
+   "sd_AUROC": 0.0823,
+   "parent_minus_arm": 0.3244,
+   "direction_rate_parent_better": 0.986,
+   "bootstrap_CI95_of_delta": [
+    0.3044,
+    0.3449
+   ],
+   "cohens_d": 2.5447,
+   "win_seeds_parent": 142,
+   "wilcoxon_p": 0.0,
+   "holm_p": 0.0,
+   "COMPONENT_VALIDATED": true
+  },
+  "wo_prune": {
+   "mean_AUROC": 0.8432,
+   "sd_AUROC": 0.1168,
+   "parent_minus_arm": 0.0133,
+   "direction_rate_parent_better": 0.312,
+   "bootstrap_CI95_of_delta": [
+    0.0093,
+    0.0174
+   ],
+   "cohens_d": 0.5333,
+   "win_seeds_parent": 45,
+   "wilcoxon_p": 6e-08,
+   "holm_p": 2.2e-07,
+   "COMPONENT_VALIDATED": false
+  },
+  "wo_bal": {
+   "mean_AUROC": 0.8545,
+   "sd_AUROC": 0.1154,
+   "parent_minus_arm": 0.002,
+   "direction_rate_parent_better": 0.069,
+   "bootstrap_CI95_of_delta": [
+    0.0,
+    0.0041
+   ],
+   "cohens_d": 0.1634,
+   "win_seeds_parent": 10,
+   "wilcoxon_p": 0.02609173,
+   "holm_p": 0.0782752,
+   "COMPONENT_VALIDATED": false
+  },
+  "wo_ap": {
+   "mean_AUROC": 0.8521,
+   "sd_AUROC": 0.1155,
+   "parent_minus_arm": 0.0043,
+   "direction_rate_parent_better": 0.125,
+   "bootstrap_CI95_of_delta": [
+    0.0012,
+    0.0075
+   ],
+   "cohens_d": 0.2154,
+   "win_seeds_parent": 18,
+   "wilcoxon_p": 0.0291556,
+   "holm_p": 0.0782752,
+   "COMPONENT_VALIDATED": false
+  },
+  "alt_whiten_lw": {
+   "mean_AUROC": 0.5842,
+   "sd_AUROC": 0.1407,
+   "parent_minus_arm": 0.2723,
+   "direction_rate_parent_better": 1.0,
+   "bootstrap_CI95_of_delta": [
+    0.2541,
+    0.2922
+   ],
+   "cohens_d": 2.2906,
+   "win_seeds_parent": 144,
+   "wilcoxon_p": 0.0,
+   "holm_p": 0.0,
+   "COMPONENT_VALIDATED": true
+  },
+  "alt_whiten_hvarz": {
+   "mean_AUROC": 0.5292,
+   "sd_AUROC": 0.0848,
+   "parent_minus_arm": 0.3273,
+   "direction_rate_parent_better": 0.986,
+   "bootstrap_CI95_of_delta": [
+    0.3061,
+    0.3475
+   ],
+   "cohens_d": 2.532,
+   "win_seeds_parent": 142,
+   "wilcoxon_p": 0.0,
+   "holm_p": 0.0,
+   "COMPONENT_VALIDATED": true
+  }
+ },
+ "evaluation_arms": {
+  "foldwise_rank": {
+   "mean_AUROC": 0.8565,
+   "delta_vs_foldwise": 0.0,
+   "direction_rate_vs_foldwise": 0.0,
+   "description": "折内秩归一 P9.5-B（V52/V53/V59 采用口径，参照）"
+  },
+  "raw_scores": {
+   "mean_AUROC": 0.8334,
+   "delta_vs_foldwise": 0.0231,
+   "direction_rate_vs_foldwise": 0.653,
+   "description": "不做折内秩归一，原始 head 分数直接填 OOF"
+  },
+  "pooled_rank": {
+   "mean_AUROC": 0.8334,
+   "delta_vs_foldwise": 0.0231,
+   "direction_rate_vs_foldwise": 0.653,
+   "description": "按 seed 把 3 折 22 donors 合并后整体秩归一"
+  }
+ },
+ "validated_components": [
+  "wo_anchors",
+  "wo_whiten",
+  "alt_whiten_lw",
+  "alt_whiten_hvarz"
+ ],
+ "NEW_LABEL_CONTACT": 0,
+ "ledger_increment": 0,
+ "no_external_X_or_Y_indexed": true,
+ "FINAL_LOCKED_recipe_unchanged": true,
+ "frozen_panel_overwritten": false,
+ "no_arm_selection": true,
+ "all_arms_disclosed": true,
+ "charts_figures_paper": "still cancelled - table only"
+}

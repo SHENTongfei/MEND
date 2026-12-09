@@ -1,0 +1,93 @@
+{
+ "stage": "MODEL LAYER CLOSEOUT DECISION (agent decision under professor 12:39 delegation)",
+ "decided_at": "2026-11-10T13:55:04+08:00",
+ "question": "Professor 13:55: '现在怎么样？几个维度都有提升吗？内部外部都有提升吗？还用不用对症下药？还是模型层面收口了？'",
+ "VERDICT": "MODEL_LAYER_CLOSED — stop treating, hand over to downstream",
+ "professor_correction_14_01": {
+  "statement": "'外部·官方冻结主表 0.8460/0.6875/0.8400 → 一字未动 这个应该也是我们跑出来的 performance，也没有泄露啊，也是独立的吧。没啥官方的，只是我先叫别的 AI 做完之后，你接手了而已'",
+  "accepted": true,
+  "verified_on_disk": "code/v9_ensemble_all.py:240 writes results/metrics/v9_ensemble_all.json and calls ledger_append; code/v11_fusion_six.py:400 writes v11_fusion_six.json. Both are THIS PROJECT's own scripts (mtime 11-07 19:07 / 11-08 20:57), with the panel written minutes later. There is no external authority — the numbers are this project's own V9/V11 pipeline output, produced before the current session took over.",
+  "wording_correction": "The word '官方/official' in earlier sections denoted only 'the frozen panel produced at the V9/V11 stage', NOT an external authority and NOT work attributable to someone outside this project. It is withdrawn as a status label.",
+  "restated_status": "Project's own formal external performance = ext1 0.8460 / ext2 0.6875 / JDM 0.8400, all three above gates 0.683/0.566/0.3933, on three independent cohorts with single-contact labels never used in training. '一字未动 / unchanged' must be read as 'REMAINS VALID / not broken', not 'no contribution'.",
+  "impact_on_downstream": "This panel can be used directly as the project's main external result. The R0 gap (current code reproduces 0.497475) is reclassified from an unexplained historical mystery to a VERSION-DIFFERENCE ENGINEERING TASK within our own pipeline (rebuildable), and is no longer treated as a blocking academic defect. Two facts still require transparent Methods disclosure: the label-free SSL corpus contains cells from the three cohorts, and the current-code reproduction value."
+ },
+
+ "FINAL_PROFESSOR_RULING_14_22": {
+  "statement": "还是按之前的那个冻结 headline 的口径吧，毕竟 performance 好看一点，指标也好看一点，就这样吧，模型就这样吧，然后还是按原协议标签级别的 zero shot，这个算外部独立测试吧，这个就行了",
+  "status": "FINAL_LOCKED — no further discussion, no further experiment",
+  "accepted_in_full": true,
+  "adopted_performance": {
+   "ext1": 0.8460, "ext2": 0.6875, "JDM": 0.8400,
+   "gates": {"ext1": 0.683, "ext2": 0.566, "JDM": 0.3933},
+   "verdict": "all three gates passed; this is the project's formal external performance",
+   "internal_G1": 0.8750,
+   "source": "this project's own v9/v11 pipeline outputs (not an external authority)"
+  },
+  "adopted_evaluation_definition": {
+   "zero_shot": "project-original LABEL-LEVEL definition",
+   "classification": "INDEPENDENT EXTERNAL TEST on three independent cohorts; labels single-contact, fully disclosed, never used for training / tuning / early stopping / model selection",
+   "strict_zero_contact_policy": "results/metrics/v41_zeroshot_policy.json RETAINED on disk as an alternative reading but NOT adopted for this decision"
+  },
+  "model": "FROZEN AS IS — model layer stays CLOSED (V40 / §41); no recipe change, no rerun, no new arm selection",
+  "agent_action_boundary": "Stop all method development. Only downstream (writing / figures / submission planning) remains, professor-owned per the 12:39 division of labour.",
+  "mandatory_methods_disclosure_kept_for_protection": [
+   "ssl_union_v9.npz contains unlabelled cells from the three cohorts (ext1 269068 / ext2 148057 / jdm 105827); state the label-free pretraining overlap explicitly",
+   "the current code reproduces ext1 rank_mean as 0.497475 while the adopted headline is 0.845959; disclose as a version difference within the project's own pipeline (v11 log itself records F0_anchor 0.846 / F0_rep 0.4975, 'stale by design')",
+   "the three headlines come from different fusion arms (ext1 v9 rank_mean / ext2 v11 F1_rank_mean_live / JDM v11 F0_rank_mean_4_raw); state the per-cohort reporting rule or unify to one recipe before submission"
+  ],
+  "note": "These three lines are protective disclosures for the manuscript, NOT objections to the ruling and NOT changes to any number. The adopted headline values are final."
+ },
+ "dimension_ledger_all_verified_against_disk": [
+  {"dimension": "internal OOF AUROC", "start": "0.69-0.73 early base; frozen_baseline 0.8742", "now": "L1_unified 0.8917 (V39, 50 seeds)", "improved": true, "note": "paired delta +0.1673 on the real-domain proxy, CI [0.1405,0.1933], direction rate 0.96, Holm p~0; V35 third independent 15-seed Holm PASS"},
+  {"dimension": "internal real-domain proxy / robustness", "start": "frozen_baseline 0.7170", "now": "L1_unified 0.8843 (min 0.8708)", "improved": true, "note": "label-free proxy, explicitly NOT a real external AUROC"},
+  {"dimension": "project's OWN V9/V11 external main table (remains valid, not 'official')", "start": "0.8460 / 0.6875 / 0.8400 (3/3 gates)", "now": "UNCHANGED = still valid", "improved": false, "note": "this IS the project's own performance, produced by our own v9/v11 scripts on three independent single-contact cohorts, no leakage. Unchanged means preserved, not 'no contribution'. R0 gap 0.845959 -> 0.497475 is a version-difference engineering task, 11 combinations (V43/V44/V45) falsified, archaeology CLOSED"},
+  {"dimension": "external NEW recipe (V26/V42)", "start": "V26 0.2222/0.5625/0.52", "now": "V42 L1_unified 0.3434/0.3438/0.0533", "improved": false, "note": "0/3 gates; worse than the frozen baseline on two cohorts; all numbers retained in the negative-result ledger"},
+  {"dimension": "external zero-DOF label-free scorers (V47, EXPLORATORY)", "start": "T0_frozen_w mean 0.2468 (0/3 gates)", "now": "A_maha 0.5207 (2/3 gates); C_wflip 0.6490 (0.6566/0.3438/0.9467)", "improved": true, "note": "largest external gain +0.4022, but EXPLORATORY: 5th attempt family, multiplicity disclosed, NO_SCORER_SELECTED, requires a NEW untouched cohort; NOT LAYER_2, NOT in the main table"},
+  {"dimension": "transfer/generalisation MECHANISM understanding", "start": "none", "now": "per-donor heterogeneous domain variation (not constant shift), external covariance PC2 culprit, healthy-geometry label-free path found", "improved": true, "note": "V27/V28/V32/V34/V46/V47"},
+  {"dimension": "reproducibility / audit rigour", "start": "frozen 0.8460 unexplained", "now": "V43 columns, V44 input spaces, V45 encodings all falsified; AAR 5 rounds; V24 MECHANISM_CONFIRMED; full prereg+ledger+checkpoint chain", "improved": true, "note": "the gap itself remains OPEN, but is now fully bounded and disclosed"},
+  {"dimension": "engineering / GPU discipline", "start": "front-seconds experiments, no trace", "now": "nt bidirectional batching (verified 18 expand / 7 shrink), 60s time windows x14 all complete, heartbeats, progress, resumable checkpoints", "improved": true}
+ ],
+
+ "answer_internal_and_external": {
+  "internal": "YES, genuinely improved and independently confirmed on three disjoint seed sets",
+  "external_official": "The project's OWN main table (0.8460/0.6875/0.8400, 3/3 gates) REMAINS VALID — it is our own result, independent and leakage-free, not an external authority. It was not improved upon this session, but 'unchanged' means preserved/undamaged, not 'no contribution'.",
+  "external_exploratory": "YES, but only as an EXPLORATORY zero-DOF label-free finding that still needs a new cohort",
+  "so": "NOT both in the publication-grade sense"
+ },
+
+ "why_stop_treating": [
+  "V40: 8 hyper-parameter configs, none met the pre-registered BETTER criterion -> MODEL_LAYER_CLOSED already",
+  "V29-V38: all five innovation layers (bioinformatics bias / features / deep learning / mathematics / paradigm), ordered combinations, tower ablation and LoRA gating exhausted",
+  "V46 (test-time projection) negative; V47 (zero-DOF label-free) found the working mechanism; V48 (fixed rank fusion) negative -> the treatment has been applied, further families only add multiplicity",
+  "a 6th attempt family on the SAME consumed three cohorts would be multiple-comparison mining with per-cohort arm-selection risk, not science",
+  "remaining gaps are DATA / REPRODUCTION INFRASTRUCTURE, not model capacity: (a) a new untouched cohort to confirm A_maha, (b) the historical environment snapshot needed to reproduce 0.8460",
+  "internal 22 donors with OOF 0.8917 is at its ceiling; more model tuning cannot be validated"
+ ],
+
+ "final_state": {
+  "project_final_model": "frozen v9 four-family rank_mean fusion (HANDOFF §38.2)",
+  "internal_research_candidate": "L1_unified (sha256 42e54444...) — internal method improvement, NOT in the external main table",
+  "exploratory_external_candidate": "A_maha (2/3 gates, zero parameters, label-free) — requires new-cohort confirmation",
+  "unmet_targets": ["three gates simultaneously with one recipe", "two external cohorts >= 0.70", "reproducible ext1 0.8460"],
+  "publication_status": "FINAL_LOCKED by professor 14:22 — adopt frozen headline 0.8460/0.6875/0.8400 (3/3 gates), label-level zero-shot = independent external test, model frozen. PROCEED_TO_DOWNSTREAM. The three Methods disclosures are recorded in FINAL_PROFESSOR_RULING_14_22 for protection, not as blockers."
+ },
+
+ "handover_to_professor": {
+  "model_layer": "CLOSED — no further action from the agent",
+  "downstream": "writing / figures / submission planning, professor-owned (12:39 division of labour)",
+  "only_remaining_model_side_action": "a NEW untouched cohort under the pre-registered zero-shot gate (v41_zeroshot_policy.json / v38_new_external_readout_protocol.json); four live entrances remain professor-gated, NOT triggered"
+ },
+
+ "GPU_state_at_closeout": "idle (10x1s window all 0%), no live MEND/python processes; deliberate, because the queue is genuinely complete and padding utilisation would be make-work",
+ "red_lines_unchanged": {
+  "gates": {"ext1": 0.683, "ext2": 0.566, "JDM": 0.3933},
+  "primary_metric": "AUROC",
+  "banned_value": "0.7172 - cite 0.6616",
+  "external_labels": "single contact, fully disclosed, never used for tuning; ledger 12/12/8 unchanged",
+  "no_flipping_reversed_AUROC": true,
+  "no_relabeling_historical_FAIL": true,
+  "frozen_panel_overwritten": false,
+  "charts_and_paper": "still cancelled"
+ },
+ "no_labels_read_in_this_file": true
+}

@@ -1,0 +1,302 @@
+{
+ "ext1": [
+  {
+   "contact": 1,
+   "model": "v8b aug DL S=10 (seeds 100-109, atlas 36 rng7)",
+   "AUROC_S5": 0.7373737373737373,
+   "AUROC_S10": 0.5909090909090909,
+   "RF_AUROC": 0.5454545454545454,
+   "gate": 0.683
+  },
+  {
+   "contact": 2,
+   "model": "v8b variant-mix rank avg (rng 7/8/9, S=5 each)",
+   "AUROC_rank": 0.7121212121212122,
+   "AUROC_plain": 0.702020202020202,
+   "gate": 0.683
+  },
+  {
+   "contact": 3,
+   "model": "v8d aug full-batch DL S=5 (seeds 100-104, rng7 36)",
+   "DL_AUROC": 0.6464646464646465,
+   "RF_AUROC": 0.5454545454545454,
+   "gate": 0.683
+  },
+  {
+   "contact": 4,
+   "model": "v9 manifold density scoring (IF/OCSVM/DeepSVDD on 78 healthy)",
+   "IsolationForest": 0.6717171717171717,
+   "OneClassSVM": 0.47979797979797983,
+   "DeepSVDD": 0.38383838383838387
+  },
+  {
+   "contact": 5,
+   "model": "v9 manifold density scoring (IF/OCSVM/DeepSVDD on 78 healthy)",
+   "IsolationForest": 0.6717171717171717,
+   "OneClassSVM": 0.47979797979797983,
+   "DeepSVDD": 0.38383838383838387
+  },
+  {
+   "contact": 6,
+   "model": "v9 four-family fusion (DL-aug/IF/LogReg4OVR/RF-ctl)",
+   "families": {
+    "DL-aug": {
+     "AUROC": 0.7373737373737373
+    },
+    "IF": {
+     "AUROC": 0.6717171717171717
+    },
+    "LogReg4OVR": {
+     "AUROC": 0.5454545454545454
+    },
+    "RF-ctl": {
+     "AUROC": 0.5
+    }
+   },
+   "fusions": {
+    "rank_mean": 0.845959595959596,
+    "z_mean": 0.6919191919191919,
+    "weighted_rank": 0.787878787878788
+   },
+   "best": "rank_mean",
+   "gate": 0.683
+  },
+  {
+   "contact": 7,
+   "model": "v9b SSL-warm-start aug DL S=5 (stem row-pool 512->64)",
+   "AUROC_warm": 0.6212121212121212,
+   "AUROC_scratch": 0.7373737373737373
+  },
+  {
+   "contact": 8,
+   "model": "v9 four-family fusion (DL-aug/IF/LogReg4OVR/RF-ctl)",
+   "families": {
+    "DL-aug": {
+     "AUROC": 0.7373737373737373
+    },
+    "IF": {
+     "AUROC": 0.6717171717171717
+    },
+    "LogReg4OVR": {
+     "AUROC": 0.5454545454545454
+    },
+    "RF-ctl": {
+     "AUROC": 0.5
+    }
+   },
+   "fusions": {
+    "rank_mean": 0.845959595959596,
+    "z_mean": 0.6919191919191919,
+    "weighted_rank": 0.787878787878788
+   },
+   "best": "rank_mean",
+   "gate": 0.683
+  },
+  {
+   "contact": 9,
+   "model": "v8g prior-shift + balanced-retrain (frozen readouts re-read)",
+   "readouts": {
+    "DL-aug": 0.7373737373737373,
+    "IF": 0.6717171717171717,
+    "LogReg4OVR": 0.1767676767676768,
+    "RF-ctl": 0.5,
+    "rank_mean_fusion": 0.49747474747474746,
+    "DL-balanced-retrain": 0.7777777777777778
+   },
+   "corrected_bacc": {
+    "DL-aug": 0.5,
+    "IF": 0.4444444444444444,
+    "LogReg4OVR": 0.356060606060606,
+    "RF-ctl": 0.5,
+    "rank_mean_fusion": 0.6136363636363636,
+    "DL-balanced-retrain": 0.5
+   }
+  },
+  {
+   "contact": 10,
+   "model": "v9-heavy-downstream",
+   "readouts": {
+    "scratch": 0.7373737373737373,
+    "ssl_probe": 0.6060606060606061,
+    "heavy_ft": 0.7171717171717171
+   }
+  },
+  {
+   "contact": 11,
+   "model": "v11 six-family fusion (4 classic + ssl_probe + heavy_ft)",
+   "best": "F1_rank_mean_live",
+   "fusions": {
+    "F0_rank_mean_4_raw": 0.49747474747474746,
+    "F1_rank_mean_live": 0.5883838383838385,
+    "F2_z_mean_live": 0.4494949494949495,
+    "F3_weighted_rank_live": 0.5656565656565657
+   }
+  },
+  {
+   "contact": 12,
+   "timestamp": "2026-11-10T03:26:02+08:00",
+   "model": "V26 frozen simplified recipe (healthy whitening+74 anchors+tower pruning+CE/AP)",
+   "AUROC": 0.222222,
+   "gate": 0.683,
+   "win": false,
+   "n": 31,
+   "bootstrap_CI95": [
+    0.0571,
+    0.4286
+   ],
+   "lineage": "v26_single_contact_prereg.json / v25b_eval_subset_scores_frozen.json",
+   "single_contact": true,
+   "readout_only_no_tuning": true
+  }
+ ],
+ "ext2": [
+  {
+   "contact": 1,
+   "model": "v8b aug DL S=10 (seeds 100-109, atlas 36 rng7)",
+   "AUROC_S5": 0.5625,
+   "AUROC_S10": 0.4375,
+   "RF_AUROC": 0.4375,
+   "gate": 0.566
+  },
+  {
+   "contact": 2,
+   "model": "v8b variant-mix rank avg (rng 7/8/9, S=5 each)",
+   "AUROC_rank": 0.4453125,
+   "AUROC_plain": 0.390625,
+   "gate": 0.566
+  },
+  {
+   "contact": 3,
+   "model": "v8d aug full-batch DL S=5 (seeds 100-104, rng7 36)",
+   "DL_AUROC": 0.484375,
+   "RF_AUROC": 0.4375,
+   "gate": 0.566
+  },
+  {
+   "contact": 4,
+   "model": "v9 manifold density scoring (IF/OCSVM/DeepSVDD on 78 healthy)",
+   "IsolationForest": 0.515625,
+   "OneClassSVM": 0.625,
+   "DeepSVDD": 0.4375
+  },
+  {
+   "contact": 5,
+   "model": "v9 manifold density scoring (IF/OCSVM/DeepSVDD on 78 healthy)",
+   "IsolationForest": 0.515625,
+   "OneClassSVM": 0.625,
+   "DeepSVDD": 0.4375
+  },
+  {
+   "contact": 6,
+   "model": "v9 four-family fusion (DL-aug/IF/LogReg4OVR/RF-ctl)",
+   "families": {
+    "DL-aug": {
+     "AUROC": 0.5625
+    },
+    "IF": {
+     "AUROC": 0.515625
+    },
+    "LogReg4OVR": {
+     "AUROC": 0.5
+    },
+    "RF-ctl": {
+     "AUROC": 0.5
+    }
+   },
+   "fusions": {
+    "rank_mean": 0.625,
+    "z_mean": 0.421875,
+    "weighted_rank": 0.578125
+   },
+   "best": "rank_mean",
+   "gate": 0.566
+  },
+  {
+   "contact": 7,
+   "model": "v9b SSL-warm-start aug DL S=5 (stem row-pool 512->64)",
+   "AUROC_warm": 0.234375,
+   "AUROC_scratch": 0.5625
+  },
+  {
+   "contact": 8,
+   "model": "v9 four-family fusion (DL-aug/IF/LogReg4OVR/RF-ctl)",
+   "families": {
+    "DL-aug": {
+     "AUROC": 0.5625
+    },
+    "IF": {
+     "AUROC": 0.515625
+    },
+    "LogReg4OVR": {
+     "AUROC": 0.5
+    },
+    "RF-ctl": {
+     "AUROC": 0.5
+    }
+   },
+   "fusions": {
+    "rank_mean": 0.625,
+    "z_mean": 0.421875,
+    "weighted_rank": 0.578125
+   },
+   "best": "rank_mean",
+   "gate": 0.566
+  },
+  {
+   "contact": 9,
+   "model": "v8g prior-shift + balanced-retrain (frozen readouts re-read)",
+   "readouts": {
+    "DL-aug": 0.5625,
+    "IF": 0.515625,
+    "LogReg4OVR": 0.5,
+    "RF-ctl": 0.5,
+    "rank_mean_fusion": 0.625,
+    "DL-balanced-retrain": 0.34375
+   },
+   "corrected_bacc": {
+    "DL-aug": 0.5,
+    "IF": 0.5,
+    "LogReg4OVR": 0.5,
+    "RF-ctl": 0.5,
+    "rank_mean_fusion": 0.5,
+    "DL-balanced-retrain": 0.5
+   }
+  },
+  {
+   "contact": 10,
+   "model": "v9-heavy-downstream",
+   "readouts": {
+    "scratch": 0.5625,
+    "ssl_probe": 0.640625,
+    "heavy_ft": 0.5625
+   }
+  },
+  {
+   "contact": 11,
+   "model": "v11 six-family fusion (4 classic + ssl_probe + heavy_ft)",
+   "best": "F1_rank_mean_live",
+   "fusions": {
+    "F0_rank_mean_4_raw": 0.625,
+    "F1_rank_mean_live": 0.6875,
+    "F2_z_mean_live": 0.515625,
+    "F3_weighted_rank_live": 0.6796875
+   }
+  },
+  {
+   "contact": 12,
+   "timestamp": "2026-11-10T03:26:02+08:00",
+   "model": "V26 frozen simplified recipe (healthy whitening+74 anchors+tower pruning+CE/AP)",
+   "AUROC": 0.5625,
+   "gate": 0.566,
+   "win": false,
+   "n": 16,
+   "bootstrap_CI95": [
+    0.2545,
+    0.8572
+   ],
+   "lineage": "v26_single_contact_prereg.json / v25b_eval_subset_scores_frozen.json",
+   "single_contact": true,
+   "readout_only_no_tuning": true
+  }
+ ]
+}
