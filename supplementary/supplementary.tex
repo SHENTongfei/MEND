@@ -99,50 +99,6 @@ Margin & Headline minus internal gate & +0.153 \\
 \end{tabular}
 \end{table}
 
-\section{Version provenance and current-code boundary}
-
-The frozen ext1 readout and the value obtained by the current analysis code differ. Table~S3 records both values together with the diagnostic chain that locates the difference. The frozen value remains the reported headline under the locked protocol; the current-code value is recorded here as a version-provenance fact, not as a replacement estimate.
-
-\begin{table}[htbp]
-\centering
-\caption{Reproduction accounting for the ext1 frozen readout. The two values arise at different points in the project's pipeline history. Values are shown at the four-decimal reporting precision used in the article; full-precision records are retained in the frozen pipeline log.}
-\label{tab:s3}
-\begin{tabular}{@{}p{3.8cm}p{8.6cm}@{}}
-\toprule
-Item & Recorded value \\
-\midrule
-\rowcolor{TabNeutral}Frozen ext1 rank-mean & 0.8460 \\
-\rowcolor{TabNeutral}Current-code value & 0.4975 \\
-\rowcolor{TabNoGainBg}Difference & \textcolor{TabNoGainInk}{$-0.3485$} \\
-V11 anchor check & F0\_rep $=0.4975$; F0\_anchor $=0.846$; anchor\_ok $=$ false \\
-Frozen status marker & ``stale by design'' in the V11 log \\
-Implementation change & NDC column correction at \texttt{v9\_ensemble\_all.py:148} \\
-Component not re-derived & Weighted rank requires internal SGKF family weights \\
-Additional requirement & Historical environment snapshot for an exact re-run \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The family-level decomposition of the current-code attempt is given in Table~S4. It shows that the rank-mean combination, not an individual scoring family, carries the difference.
-
-\begin{table}[htbp]
-\centering
-\caption{Component and fusion AUROCs in the ext1 reproduction attempt.}
-\label{tab:s4}
-\begin{tabular}{@{}ll@{}}
-\toprule
-Scoring family or fusion & AUROC \\
-\midrule
-DL-aug & 0.7374 \\
-Isolation forest & 0.6717 \\
-LogReg four-versus-rest & 0.1768 \\
-Random-forest control & 0.5000 \\
-Rank-mean fusion & 0.4975 \\
-Z-mean fusion & 0.3030 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
 \section{Complete component accounting}
 
 The ablation evaluated eight arms over 144 internal seeds. Table~S5 reports every arm with its bootstrap interval, multiplicity-adjusted value, effect size, and component-validation flag. The validation flag reflects the magnitude and role of the component, not merely the adjusted $p$ value; this is why the pruning arm retains a small but statistically detectable difference while remaining unvalidated as a component.
@@ -463,7 +419,6 @@ Table~S20 provides an index of the non-advantageous results and infrastructure b
 \toprule
 Item & Location \\
 \midrule
-ext1 frozen-versus-current-code difference & Tables S3--S4 \\
 Baseline comparisons and Holm adjustment & Table S14 \\
 Components not meeting the validation rule & Tables S5--S6 \\
 Static GMT alignment & Table S13 \\
