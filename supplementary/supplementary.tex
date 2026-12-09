@@ -8,6 +8,20 @@
 % =========
 \documentclass[biomedicines,submit,pdftex]{mdpi}
 \usepackage{graphicx}
+
+% --- semantic table palette (shared with main article) ---
+\definecolor{TabRef}      {HTML}{FAFBFC}
+\definecolor{TabGate}     {HTML}{E9EDF1}
+\definecolor{TabConst}    {HTML}{F2F5F8}
+\definecolor{TabRefInk}   {HTML}{5A6470}
+\definecolor{TabBlueHi}   {HTML}{8FB8DE}
+\definecolor{TabBlueMid}  {HTML}{B8D4EC}
+\definecolor{TabValBg}    {HTML}{E2EFF9}
+\definecolor{TabEsmBg}    {HTML}{EDF3F9}
+\definecolor{TabValInk}   {HTML}{2E5C8A}
+\definecolor{TabNoGainBg} {HTML}{EFCFA6}
+\definecolor{TabNoGainInk}{HTML}{9A5E1B}
+\definecolor{TabNeutral}  {HTML}{EAF0F6}
 \usepackage{booktabs}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -97,9 +111,9 @@ The frozen ext1 readout and the value obtained by the current analysis code diff
 \toprule
 Item & Recorded value \\
 \midrule
-Frozen ext1 rank-mean & 0.845959595959596 (reported as 0.8460) \\
-Current-code reproduction & 0.497475 (reported as 0.4975) \\
-Difference & $-0.348485$ \\
+\rowcolor{TabNeutral}Frozen ext1 rank-mean & 0.845959595959596 (reported as 0.8460) \\
+\rowcolor{TabNeutral}Current-code reproduction & 0.497475 (reported as 0.4975) \\
+\rowcolor{TabNoGainBg}Difference & \textcolor{TabNoGainInk}{$-0.348485$} \\
 V11 anchor check & F0\_rep $=0.497475$; F0\_anchor $=0.846$; anchor\_ok $=$ false \\
 Frozen status marker & ``stale by design'' in the V11 log \\
 Implementation change & NDC column correction at \texttt{v9\_ensemble\_all.py:148} \\
@@ -141,14 +155,14 @@ The ablation evaluated eight arms over 144 internal seeds. Table~S5 reports ever
 \toprule
 Arm & Mean AUROC & $\Delta$ & Bootstrap CI95 of $\Delta$ & Holm $p$ & Cohen's $d$ \\
 \midrule
-full\_locked & 0.8565 & 0.0000 & $[0.0000,0.0000]$ & 1.0 & 0.0000 \\
-wo\_anchors & 0.6713 & 0.1852 & $[0.1586,0.2104]$ & 0.0 & 1.1734 \\
-wo\_whiten & 0.5321 & 0.3244 & $[0.3044,0.3449]$ & 0.0 & 2.5447 \\
-alt\_whiten\_lw & 0.5842 & 0.2723 & $[0.2541,0.2922]$ & 0.0 & 2.2906 \\
-alt\_whiten\_hvarz & 0.5292 & 0.3273 & $[0.3061,0.3475]$ & 0.0 & 2.5320 \\
-wo\_prune & 0.8432 & 0.0133 & $[0.0093,0.0174]$ & $2.2\times10^{-7}$ & 0.5333 \\
-wo\_bal & 0.8545 & 0.0020 & $[0.0000,0.0041]$ & 0.0782752 & 0.1634 \\
-wo\_ap & 0.8521 & 0.0043 & $[0.0012,0.0075]$ & 0.0782752 & 0.2154 \\
+\rowcolor{TabRef}full\_locked & 0.8565 & 0.0000 & $[0.0000,0.0000]$ & 1.0 & 0.0000 \\
+\rowcolor{TabValBg}wo\_anchors & 0.6713 & 0.1852 & $[0.1586,0.2104]$ & 0.0 & 1.1734 \\
+\rowcolor{TabValBg}wo\_whiten & 0.5321 & 0.3244 & $[0.3044,0.3449]$ & 0.0 & 2.5447 \\
+\rowcolor{TabValBg}alt\_whiten\_lw & 0.5842 & 0.2723 & $[0.2541,0.2922]$ & 0.0 & 2.2906 \\
+\rowcolor{TabValBg}alt\_whiten\_hvarz & 0.5292 & 0.3273 & $[0.3061,0.3475]$ & 0.0 & 2.5320 \\
+\rowcolor{TabNoGainBg}wo\_prune & 0.8432 & 0.0133 & $[0.0093,0.0174]$ & $2.2\times10^{-7}$ & 0.5333 \\
+\rowcolor{TabNoGainBg}wo\_bal & 0.8545 & 0.0020 & $[0.0000,0.0041]$ & 0.0782752 & 0.1634 \\
+\rowcolor{TabNoGainBg}wo\_ap & 0.8521 & 0.0043 & $[0.0012,0.0075]$ & 0.0782752 & 0.2154 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -163,8 +177,8 @@ Table~S6 identifies which arms met the pre-specified component-validation rule a
 \toprule
 Status & Arms \\
 \midrule
-Validated & wo\_anchors; wo\_whiten; alt\_whiten\_lw; alt\_whiten\_hvarz \\
-Not validated & full\_locked (reference); wo\_prune; wo\_bal; wo\_ap \\
+\rowcolor{TabValBg}Validated & wo\_anchors; wo\_whiten; alt\_whiten\_lw; alt\_whiten\_hvarz \\
+\rowcolor{TabNoGainBg}Not validated & full\_locked (reference); wo\_prune; wo\_bal; wo\_ap \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -219,7 +233,7 @@ Item & Recorded value \\
 Decoder bias at $\alpha=0$ & $-0.3191$ \\
 Interpretation & Absolute raw drop is not an intervention effect \\
 Discarded implementation & 64-dimensional projection with pseudoinverse before decoding \\
-Discarded apparent effect & $+0.2737$ at $\alpha=0$, about 83\% of the apparent maximal effect \\
+\rowcolor{TabNoGainBg}Discarded apparent effect & \textcolor{TabNoGainInk}{$+0.2737$ at $\alpha=0$, about 83\% of the apparent maximal effect} \\
 Status & Excluded from the analysis reported in the article \\
 \bottomrule
 \end{tabular}
@@ -275,7 +289,7 @@ Scope / set & Status & Overlap hits & $p$ & BH $q$ \\
 \midrule
 all-15 / MYELOID & PASS & 5 & $8.922158272632832\times10^{-13}$ & $7.137726618106266\times10^{-12}$ \\
 robust-9 / MYELOID & PASS & 3 & $5.1281920354818915\times10^{-08}$ & $2.0512768141927566\times10^{-07}$ \\
-Other six combinations & not significant & 0 & 1.0 & 1.0 \\
+\rowcolor{TabNoGainBg}Other six combinations & \textcolor{TabNoGainInk}{not significant} & 0 & 1.0 & 1.0 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -291,7 +305,7 @@ Table~S13 records the static gene-matrix-transposed alignment. No combination pr
 Quantity & Recorded value \\
 \midrule
 Configurations evaluated & 24 \\
-Configurations passing & 0 \\
+\rowcolor{TabNoGainBg}Configurations passing & \textcolor{TabNoGainInk}{0} \\
 Largest observed-minus-null overlap & MYELOID top-1000: 2 versus null 0.89 \\
 \bottomrule
 \end{tabular}
@@ -313,7 +327,7 @@ Traditional baselines evaluated & 14 (ten primary, four additional) \\
 Best traditional method & RandomForest\_100 \\
 Best traditional mean AUROC & 0.8494 \\
 MEND frozen headline & 0.8750 \\
-Holm-adjusted $p$ against baselines & 1.0 (non-significant) \\
+\rowcolor{TabNoGainBg}Holm-adjusted $p$ against baselines & \textcolor{TabNoGainInk}{1.0 (non-significant)} \\
 \bottomrule
 \end{tabular}
 \end{table}

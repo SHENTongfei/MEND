@@ -4,12 +4,94 @@
 % paper-full-pipeline Phase 0 scaffold (clean, no old journal content)
 % Class: mdpi.cls with biomedicines option (ISSN 2227-9059)
 % Sections follow MDPI Article order:
-%  Intro -> Materials and Methods -> Results -> Discussion
-%  -> Conclusions -> back matter
+% Intro -> Materials and Methods -> Results -> Discussion
+% -> Conclusions -> back matter
 % Compile: pdflatex -> bibtex -> pdflatex x2
 % ============================================================
 \documentclass[biomedicines,submit,pdftex]{mdpi}
 \usepackage{graphicx}
+
+% --- semantic table palette (MEND) ---
+% blue = validated / dominant; orange = honest negative / exception;
+% blue-green = clearance above gate; purple = cohort identity; grey = preset/constant
+\definecolor{TabRef}   {HTML}{FAFBFC}
+\definecolor{TabGate}   {HTML}{E9EDF1}
+\definecolor{TabConst}  {HTML}{F2F5F8}
+\definecolor{TabRefInk}  {HTML}{5A6470}
+\definecolor{TabBlueHi}  {HTML}{8FB8DE}
+\definecolor{TabBlueMid} {HTML}{B8D4EC}
+\definecolor{TabValBg}  {HTML}{E2EFF9}
+\definecolor{TabKrtap}  {HTML}{DCEAF7}
+\definecolor{TabEsmBg}  {HTML}{EDF3F9}
+\definecolor{TabValInk}  {HTML}{2E5C8A}
+\definecolor{TabNoGainBg} {HTML}{EFCFA6}
+\definecolor{TabModule4} {HTML}{F5D9B0}
+\definecolor{TabProtBg}  {HTML}{FBEFE0}
+\definecolor{TabNoGainInk}{HTML}{9A5E1B}
+\definecolor{TabMarginHi} {HTML}{A8DCCB}
+\definecolor{TabMarginMid}{HTML}{C8E8DC}
+\definecolor{TabMarginLo} {HTML}{E4F4EE}
+\definecolor{TabCohortA} {HTML}{DCEAF7}
+\definecolor{TabCohortB} {HTML}{F5D9B0}
+\definecolor{TabCohortC} {HTML}{E8DDF2}
+\newcommand{\ccBlueHi}{\cellcolor{TabBlueHi}}
+\newcommand{\rwBlueHi}{\rowcolor{TabBlueHi}}
+\newcommand{\tcBlueHi}{\textcolor{TabBlueHi}}
+\newcommand{\ccBlueMid}{\cellcolor{TabBlueMid}}
+\newcommand{\rwBlueMid}{\rowcolor{TabBlueMid}}
+\newcommand{\tcBlueMid}{\textcolor{TabBlueMid}}
+\newcommand{\ccCohortA}{\cellcolor{TabCohortA}}
+\newcommand{\rwCohortA}{\rowcolor{TabCohortA}}
+\newcommand{\tcCohortA}{\textcolor{TabCohortA}}
+\newcommand{\ccCohortB}{\cellcolor{TabCohortB}}
+\newcommand{\rwCohortB}{\rowcolor{TabCohortB}}
+\newcommand{\tcCohortB}{\textcolor{TabCohortB}}
+\newcommand{\ccCohortC}{\cellcolor{TabCohortC}}
+\newcommand{\rwCohortC}{\rowcolor{TabCohortC}}
+\newcommand{\tcCohortC}{\textcolor{TabCohortC}}
+\newcommand{\ccConst }{\cellcolor{TabConst}}
+\newcommand{\rwConst}{\rowcolor{TabConst}}
+\newcommand{\tcConst}{\textcolor{TabConst}}
+\newcommand{\ccEsmBg}{\cellcolor{TabEsmBg}}
+\newcommand{\rwEsmBg}{\rowcolor{TabEsmBg}}
+\newcommand{\tcEsmBg}{\textcolor{TabEsmBg}}
+\newcommand{\ccGate}{\cellcolor{TabGate}}
+\newcommand{\rwGate}{\rowcolor{TabGate}}
+\newcommand{\tcGate}{\textcolor{TabGate}}
+\newcommand{\ccKrtap }{\cellcolor{TabKrtap}}
+\newcommand{\rwKrtap}{\rowcolor{TabKrtap}}
+\newcommand{\tcKrtap}{\textcolor{TabKrtap}}
+\newcommand{\ccMarginHi}{\cellcolor{TabMarginHi}}
+\newcommand{\rwMarginHi}{\rowcolor{TabMarginHi}}
+\newcommand{\tcMarginHi}{\textcolor{TabMarginHi}}
+\newcommand{\ccMarginLo}{\cellcolor{TabMarginLo}}
+\newcommand{\rwMarginLo}{\rowcolor{TabMarginLo}}
+\newcommand{\tcMarginLo}{\textcolor{TabMarginLo}}
+\newcommand{\ccMarginMid}{\cellcolor{TabMarginMid}}
+\newcommand{\rwMarginMid}{\rowcolor{TabMarginMid}}
+\newcommand{\tcMarginMid}{\textcolor{TabMarginMid}}
+\newcommand{\ccNoGainBg}{\cellcolor{TabNoGainBg}}
+\newcommand{\rwNoGainBg}{\rowcolor{TabNoGainBg}}
+\newcommand{\tcNoGainBg}{\textcolor{TabNoGainBg}}
+\newcommand{\ccNoGainInk}{\cellcolor{TabNoGainInk}}
+\newcommand{\rwNoGainInk}{\rowcolor{TabNoGainInk}}
+\newcommand{\tcNoGainInk}{\textcolor{TabNoGainInk}}
+\newcommand{\ccProtBg}{\cellcolor{TabProtBg}}
+\newcommand{\rwProtBg}{\rowcolor{TabProtBg}}
+\newcommand{\tcProtBg}{\textcolor{TabProtBg}}
+\newcommand{\ccRef}{\cellcolor{TabRef}}
+\newcommand{\rwRef}{\rowcolor{TabRef}}
+\newcommand{\tcRef}{\textcolor{TabRef}}
+\newcommand{\ccRefInk}{\cellcolor{TabRefInk}}
+\newcommand{\rwRefInk}{\rowcolor{TabRefInk}}
+\newcommand{\tcRefInk}{\textcolor{TabRefInk}}
+\newcommand{\ccValBg}{\cellcolor{TabValBg}}
+\newcommand{\rwValBg}{\rowcolor{TabValBg}}
+\newcommand{\tcValBg}{\textcolor{TabValBg}}
+\newcommand{\ccValInk}{\cellcolor{TabValInk}}
+\newcommand{\rwValInk}{\rowcolor{TabValInk}}
+\newcommand{\tcValInk}{\textcolor{TabValInk}}
+
 
 % --- FROZEN LAYOUT (carried from approved MDPI template) ---
 \makeatletter
@@ -149,7 +231,7 @@ w_i = \frac{1/n_{g(i)}}{\sum_{j=1}^{n} 1/n_{g(j)}} .
 \mathcal{L}_{\mathrm{AP}} =
 1 - \frac{1}{n_+}\sum_{i:\,y_i=1}
 \frac{\sum_{j:\,y_j=1}\mathbf{1}[s_j \geq s_i]}
-   {\sum_{j=1}^{n}\mathbf{1}[s_j \geq s_i]},\qquad s_i = f_\theta(h_i) .
+  {\sum_{j=1}^{n}\mathbf{1}[s_j \geq s_i]},\qquad s_i = f_\theta(h_i) .
 \end{equation}
 \begin{equation}
 \mathcal{L} = \mathcal{L}_{\mathrm{BCE}}^{\mathrm{bal}} + \lambda\,\mathcal{L}_{\mathrm{AP}},
@@ -258,9 +340,9 @@ To resolve the program substrate to genes, we fitted a first-layer (L1) sparse r
 \toprule
 Cohort & Donors (n) & MEND AUROC & Gate & Margin \\
 \midrule
-ext1 & 31 & 0.8460 & 0.6830 & +0.1630 \\
-ext2 & 16 & 0.6875 & 0.5660 & +0.1215 \\
-JDM & 20 & 0.8400 & 0.3933 & +0.4467 \\
+\ccCohortA ext1 & 31 & 0.8460 & \ccGate 0.6830 & \ccMarginMid +0.1630 \\
+\ccCohortB ext2 & 16 & 0.6875 & \ccGate 0.5660 & \ccMarginLo +0.1215 \\
+\ccCohortC JDM & 20 & 0.8400 & \ccGate 0.3933 & \ccMarginHi +0.4467 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -382,14 +464,14 @@ To test whether the named programs carry the donor signal, we masked the top-ran
 \toprule
 Ablation arm & Mean AUROC & $\Delta$ (full\_locked $-$ arm) & Verdict \\
 \midrule
-full\_locked & 0.8565 & 0.0000 & reference \\
-alt\_whiten\_hvarz & 0.5292 & 0.3273 & validated \\
-wo\_whiten & 0.5321 & 0.3244 & validated \\
-alt\_whiten\_lw & 0.5842 & 0.2723 & validated \\
-wo\_anchors & 0.6713 & 0.1852 & validated \\
-wo\_prune & 0.8432 & 0.0133 & NO\_GAIN \\
-wo\_ap & 0.8521 & 0.0043 & NO\_GAIN \\
-wo\_bal & 0.8545 & 0.0020 & NO\_GAIN \\
+\rwRef full\_locked & 0.8565 & 0.0000 & \tcRefInk {reference} \\
+\rwValBg alt\_whiten\_hvarz & 0.5292 & \ccBlueHi 0.3273 & \tcValInk {validated} \\
+\rwValBg wo\_whiten & 0.5321 & \ccBlueHi 0.3244 & \tcValInk {validated} \\
+\rwValBg alt\_whiten\_lw & 0.5842 & \ccBlueMid 0.2723 & \tcValInk {validated} \\
+\rwValBg wo\_anchors & 0.6713 & 0.1852 & \tcValInk {validated} \\
+\rwNoGainBg wo\_prune & 0.8432 & 0.0133 & \tcNoGainInk {NO\_GAIN} \\
+\rwNoGainBg wo\_ap & 0.8521 & 0.0043 & \tcNoGainInk {NO\_GAIN} \\
+\rwNoGainBg wo\_bal & 0.8545 & 0.0020 & \tcNoGainInk {NO\_GAIN} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -404,16 +486,16 @@ wo\_bal & 0.8545 & 0.0020 & NO\_GAIN \\
 \toprule
 Rank & Symbol & Weight & Enrichment & Program & Tower \\
 \midrule
-1 & KRTAP5-8 & 0.309699 & 4.955 & 59 & esm2\_35M \\
-6 & NBPF20 & 0.246854 & 3.95 & 59 & esm2\_35M \\
-7 & KRTAP10-4 & 0.243315 & 3.893 & 59 & esm2\_35M \\
-8 & KRTAP4-3 & 0.240391 & 3.847 & 59 & esm2\_35M \\
-10 & PRB2 & 0.218496 & 3.496 & 59 & esm2\_35M \\
-11 & KRTAP9-1 & 0.214485 & 3.432 & 59 & esm2\_35M \\
-12 & KRTAP21-2 & 0.214333 & 3.429 & 59 & esm2\_35M \\
-13 & KRTAP19-3 & 0.203759 & 3.26 & 59 & esm2\_35M \\
-15 & ZNF208 & 0.190004 & 3.04 & 59 & esm2\_35M \\
-17 & KRTAP6-3 & 0.187137 & 2.994 & 59 & esm2\_35M \\
+1 & \ccKrtap KRTAP5-8 & 0.309699 & 4.955 & \ccConst 59 & \ccConst esm2\_35M \\
+6 & NBPF20 & 0.246854 & 3.95 & \ccConst 59 & \ccConst esm2\_35M \\
+7 & \ccKrtap KRTAP10-4 & 0.243315 & 3.893 & \ccConst 59 & \ccConst esm2\_35M \\
+8 & \ccKrtap KRTAP4-3 & 0.240391 & 3.847 & \ccConst 59 & \ccConst esm2\_35M \\
+10 & PRB2 & 0.218496 & 3.496 & \ccConst 59 & \ccConst esm2\_35M \\
+11 & \ccKrtap KRTAP9-1 & 0.214485 & 3.432 & \ccConst 59 & \ccConst esm2\_35M \\
+12 & \ccKrtap KRTAP21-2 & 0.214333 & 3.429 & \ccConst 59 & \ccConst esm2\_35M \\
+13 & \ccKrtap KRTAP19-3 & 0.203759 & 3.26 & \ccConst 59 & \ccConst esm2\_35M \\
+15 & ZNF208 & 0.190004 & 3.04 & \ccConst 59 & \ccConst esm2\_35M \\
+17 & \ccKrtap KRTAP6-3 & 0.187137 & 2.994 & \ccConst 59 & \ccConst esm2\_35M \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -426,16 +508,16 @@ Rank & Symbol & Weight & Enrichment & Program & Tower \\
 \toprule
 Rank & Program & Tower & Module & Representative & Corrected drop \\
 \midrule
-1 & 42 & esm2\_8M & 7 & CLEC5A & 0.325 \\
-2 & 40 & esm2\_8M & 7 & TMOD3 & 0.325 \\
-3 & 3 & prot\_t5\_xl & 4 & ARF3 & 0.325 \\
-4 & 33 & esm2\_8M & 7 & TEX15 & 0.325 \\
-5 & 57 & esm2\_35M & 7 & PTPN6 & 0.325 \\
-6 & 22 & prot\_bert & 7 & OR4F5 & 0.325 \\
-7 & 63 & esm2\_35M & 7 & TEX15 & 0.325 \\
-8 & 134 & esm3\_sm & 7 & TRA2A & 0.325 \\
-9 & 66 & esm2\_150M & 7 & LY96 & 0.325 \\
-10 & 48 & esm2\_35M & 7 & DEGS1 & 0.325 \\
+1 & 42 & \ccEsmBg esm2\_8M & 7 & CLEC5A & \ccConst 0.325 \\
+2 & 40 & \ccEsmBg esm2\_8M & 7 & TMOD3 & \ccConst 0.325 \\
+3 & 3 & \ccProtBgprot \_t5\_xl & \cellcolor{TabModule4}4 & ARF3 & \ccConst 0.325 \\
+4 & 33 & \ccEsmBg esm2\_8M & 7 & TEX15 & \ccConst 0.325 \\
+5 & 57 & \ccEsmBg esm2\_35M & 7 & PTPN6 & \ccConst 0.325 \\
+6 & 22 & \ccProtBgprot \_bert & 7 & OR4F5 & \ccConst 0.325 \\
+7 & 63 & \ccEsmBg esm2\_35M & 7 & TEX15 & \ccConst 0.325 \\
+8 & 134 & \ccEsmBg esm3\_sm & 7 & TRA2A & \ccConst 0.325 \\
+9 & 66 & \ccEsmBg esm2\_150M & 7 & LY96 & \ccConst 0.325 \\
+10 & 48 & \ccEsmBg esm2\_35M & 7 & DEGS1 & \ccConst 0.325 \\
 \bottomrule
 \end{tabular}
 \end{table}
