@@ -105,16 +105,16 @@ The frozen ext1 readout and the value obtained by the current analysis code diff
 
 \begin{table}[htbp]
 \centering
-\caption{Reproduction accounting for the ext1 frozen readout. The two values arise at different points in the project's pipeline history.}
+\caption{Reproduction accounting for the ext1 frozen readout. The two values arise at different points in the project's pipeline history. Values are shown at the four-decimal reporting precision used in the article; full-precision records are retained in the frozen pipeline log.}
 \label{tab:s3}
 \begin{tabular}{@{}p{3.8cm}p{8.6cm}@{}}
 \toprule
 Item & Recorded value \\
 \midrule
-\rowcolor{TabNeutral}Frozen ext1 rank-mean & 0.845959595959596 (reported as 0.8460) \\
-\rowcolor{TabNeutral}Current-code reproduction & 0.497475 (reported as 0.4975) \\
-\rowcolor{TabNoGainBg}Difference & \textcolor{TabNoGainInk}{$-0.348485$} \\
-V11 anchor check & F0\_rep $=0.497475$; F0\_anchor $=0.846$; anchor\_ok $=$ false \\
+\rowcolor{TabNeutral}Frozen ext1 rank-mean & 0.8460 \\
+\rowcolor{TabNeutral}Current-code reproduction & 0.4975 \\
+\rowcolor{TabNoGainBg}Difference & \textcolor{TabNoGainInk}{$-0.3485$} \\
+V11 anchor check & F0\_rep $=0.4975$; F0\_anchor $=0.846$; anchor\_ok $=$ false \\
 Frozen status marker & ``stale by design'' in the V11 log \\
 Implementation change & NDC column correction at \texttt{v9\_ensemble\_all.py:148} \\
 Unreproduced component & Weighted rank requires internal SGKF family weights \\
@@ -133,12 +133,12 @@ The family-level decomposition of the reproduction attempt is given in Table~S4.
 \toprule
 Scoring family or fusion & AUROC \\
 \midrule
-DL-aug & 0.737374 \\
-Isolation forest & 0.671717 \\
-LogReg four-versus-rest & 0.176768 \\
-Random-forest control & 0.500000 \\
-Rank-mean fusion & 0.497475 \\
-Z-mean fusion & 0.303030 \\
+DL-aug & 0.7374 \\
+Isolation forest & 0.6717 \\
+LogReg four-versus-rest & 0.1768 \\
+Random-forest control & 0.5000 \\
+Rank-mean fusion & 0.4975 \\
+Z-mean fusion & 0.3030 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -161,8 +161,8 @@ Arm & Mean AUROC & $\Delta$ & Bootstrap CI95 of $\Delta$ & Holm $p$ & Cohen's $d
 \rowcolor{TabValBg}alt\_whiten\_lw & 0.5842 & 0.2723 & $[0.2541,0.2922]$ & 0.0 & 2.2906 \\
 \rowcolor{TabValBg}alt\_whiten\_hvarz & 0.5292 & 0.3273 & $[0.3061,0.3475]$ & 0.0 & 2.5320 \\
 \rowcolor{TabNoGainBg}wo\_prune & 0.8432 & 0.0133 & $[0.0093,0.0174]$ & $2.2\times10^{-7}$ & 0.5333 \\
-\rowcolor{TabNoGainBg}wo\_bal & 0.8545 & 0.0020 & $[0.0000,0.0041]$ & 0.0782752 & 0.1634 \\
-\rowcolor{TabNoGainBg}wo\_ap & 0.8521 & 0.0043 & $[0.0012,0.0075]$ & 0.0782752 & 0.2154 \\
+\rowcolor{TabNoGainBg}wo\_bal & 0.8545 & 0.0020 & $[0.0000,0.0041]$ & 0.0783 & 0.1634 \\
+\rowcolor{TabNoGainBg}wo\_ap & 0.8521 & 0.0043 & $[0.0012,0.0075]$ & 0.0783 & 0.2154 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -212,10 +212,10 @@ The counterfactual analysis applied the locked operator at four pre-specified do
 \toprule
 Dose $\alpha$ & Corrected drop & Mean $L_1$ displacement & Top-20 stability \\
 \midrule
-0.25 & 0.1625 & 85.022545 & 0.70 \\
-0.50 & 0.3250 & 170.045090 & 0.70 \\
-0.75 & 0.4875 & 255.067635 & 0.70 \\
-1.00 & 0.6501 & 340.090180 & 0.70 \\
+0.25 & 0.1625 & 85.02 & 0.70 \\
+0.50 & 0.3250 & 170.05 & 0.70 \\
+0.75 & 0.4875 & 255.07 & 0.70 \\
+1.00 & 0.6501 & 340.09 & 0.70 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -287,8 +287,8 @@ Table~S12 records the complete hypergeometric alignment across the eight referen
 \toprule
 Scope / set & Status & Overlap hits & $p$ & BH $q$ \\
 \midrule
-all-15 / MYELOID & PASS & 5 & $8.922158272632832\times10^{-13}$ & $7.137726618106266\times10^{-12}$ \\
-robust-9 / MYELOID & PASS & 3 & $5.1281920354818915\times10^{-08}$ & $2.0512768141927566\times10^{-07}$ \\
+all-15 / MYELOID & PASS & 5 & $8.9\times10^{-13}$ & $7.1\times10^{-12}$ \\
+robust-9 / MYELOID & PASS & 3 & $5.1\times10^{-8}$ & $2.05\times10^{-7}$ \\
 \rowcolor{TabNoGainBg}Other six combinations & \textcolor{TabNoGainInk}{not significant} & 0 & 1.0 & 1.0 \\
 \bottomrule
 \end{tabular}
