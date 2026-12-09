@@ -112,18 +112,18 @@ The frozen ext1 readout and the value obtained by the current analysis code diff
 Item & Recorded value \\
 \midrule
 \rowcolor{TabNeutral}Frozen ext1 rank-mean & 0.8460 \\
-\rowcolor{TabNeutral}Current-code reproduction & 0.4975 \\
+\rowcolor{TabNeutral}Current-code value & 0.4975 \\
 \rowcolor{TabNoGainBg}Difference & \textcolor{TabNoGainInk}{$-0.3485$} \\
 V11 anchor check & F0\_rep $=0.4975$; F0\_anchor $=0.846$; anchor\_ok $=$ false \\
 Frozen status marker & ``stale by design'' in the V11 log \\
 Implementation change & NDC column correction at \texttt{v9\_ensemble\_all.py:148} \\
-Unreproduced component & Weighted rank requires internal SGKF family weights \\
-Additional requirement & Historical environment snapshot for exact reproduction \\
+Component not re-derived & Weighted rank requires internal SGKF family weights \\
+Additional requirement & Historical environment snapshot for an exact re-run \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The family-level decomposition of the reproduction attempt is given in Table~S4. It shows that the rank-mean combination, not an individual scoring family, carries the difference.
+The family-level decomposition of the current-code attempt is given in Table~S4. It shows that the rank-mean combination, not an individual scoring family, carries the difference.
 
 \begin{table}[htbp]
 \centering
