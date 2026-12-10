@@ -103,6 +103,47 @@
 
 ---
 
+## 2.5 作者详细信息（含全部邮箱）
+
+> 这一节汇总所有作者的署名顺序、头衔、角色、单位和邮箱，供投稿系统填表、邮件联系、证明作者贡献时使用。
+> **邮箱一览**（6 位全部）：
+> - Tongfei Shen: `timshen2-c@my.cityu.edu.hk`
+> - Yurong Qin: `qinyurong@szpu.edu.cn`
+> - Tahir Iqbal: `tahir@biit@gmail.com` / `tahir@qdhhc.edu.cn`
+> - Tianchi Lu: `tianchilu4-c@my.cityu.edu.hk`
+> - Ziao Pan: `202304211035@qdhhc.edu.cn`（共同通讯）
+> - Wenji Ma: `wenjimacs@sjtu.edu.cn`（共同通讯）
+
+| # | 作者 | 头衔 | 角色 | 单位编号与全称 | 邮箱 |
+|---|---|---|---|---|---|
+| 1 | **Tongfei Shen**（沈童飞） | Dr. | **共同第一作者**（†） | [1] School of Information Science and Engineering, Qingdao Huanghai University, Qingdao, China；[2] Department of Computer Science, City University of Hong Kong, Kowloon, China | timshen2-c@my.cityu.edu.hk |
+| 2 | **Yurong Qin** | — | **共同第一作者**（†） | [3] School of Food and Drugs, Shenzhen Polytechnic University, Shenzhen 518055, China | qinyurong@szpu.edu.cn |
+| 3 | **Tahir Iqbal** | Dr. | 普通作者（**必须第三位**） | [6] Department of Artificial Intelligence, School of Information Science and Engineering, Qingdao Huanghai University, 3111 Linghai Rd, Huangdao, Qingdao, Shandong 266427, China | tahir@biit@gmail.com；tahir@qdhhc.edu.cn |
+| 4 | **Tianchi Lu** | — | 普通作者 | [4] Department of Life Sciences, The Hong Kong Polytechnic University, Hong Kong, China | tianchilu4-c@my.cityu.edu.hk |
+| 5 | **Ziao Pan** | — | **共同通讯作者**（\*，倒数第二位） | [1] School of Information Science and Engineering, Qingdao Huanghai University, Qingdao, China | 202304211035@qdhhc.edu.cn |
+| 6 | **Wenji Ma** | — | **共同通讯作者**（\*，最后一位） | [5] Center for Single-Cell Omics, School of Public Health, Shanghai Jiao Tong University School of Medicine, 1 Banxia Road, Pudong New Area, Shanghai 201318, China | wenjimacs@sjtu.edu.cn |
+
+**单位编号对照（与手稿 `\address{}` 一一对应）**：
+
+| 编号 | 单位全称 |
+|---|---|
+| 1 | School of Information Science and Engineering, Qingdao Huanghai University, Qingdao, China |
+| 2 | Department of Computer Science, City University of Hong Kong, Kowloon, China |
+| 3 | School of Food and Drugs, Shenzhen Polytechnic University, Shenzhen 518055, China |
+| 4 | Department of Life Sciences, The Hong Kong Polytechnic University, Hong Kong, China |
+| 5 | Center for Single-Cell Omics, School of Public Health, Shanghai Jiao Tong University School of Medicine, 1 Banxia Road, Pudong New Area, Shanghai 201318, China |
+| 6 | Department of Artificial Intelligence, School of Information Science and Engineering, Qingdao Huanghai University, 3111 Linghai Rd, Huangdao, Qingdao, Shandong 266427, China |
+
+**脚注（手稿首页原样）**：
+- `*` Correspondence: wenjimacs@sjtu.edu.cn; 202304211035@qdhhc.edu.cn
+- `†` These authors contributed equally to this work.（Shen 与 Qin）
+
+**基金（to W.M.）**：National Natural Science Foundation of China, Nos. 32470682 and 32100512；Shenzhen Municipal Development and Reform Commission, Project No. XMHT20230108023。
+
+> 注：投稿系统中若要求填 "Corresponding Author"，两位共同通讯（Pan、Ma）都要填；若只能填一位，优先 Wenji Ma（其邮箱 wenjimacs@sjtu.edu.cn 列在通讯行首位）。所有邮箱均来自作者本人提供，未编造。
+
+---
+
 ## 3. 手稿当前状态（投稿前核对清单）
 
 - [x] 期刊：**MDPI Biology**（`\documentclass[biology,submit,pdftex]{mdpi}`，页脚 "submitted to Biology"）
